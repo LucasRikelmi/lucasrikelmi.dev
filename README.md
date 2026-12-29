@@ -10,9 +10,12 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 | Caminho | O que é |
 |---|---|
 | `index.html` | Página do portfólio |
-| `assets/css/camadas.css` | Folha única da página inicial e do 404: cores (claro/escuro), tipografia, cenas e camadas |
-| `assets/js/placas.js` | Desenho das camadas em SVG: cada tipo de placa é uma função pequena |
-| `assets/js/camadas.js` | Abertura das camadas na rolagem, detalhe de cada camada, filtros da stack e medida do DMA |
+| `assets/css/inicio.css` | Folha única da página inicial e do 404: cores (claro/escuro), tipografia e cenas |
+| `assets/js/inicio.js` | Liga cada cena à rolagem, abre as telas e mede o DMA no navegador |
+| `assets/js/rolagem.js` | O laço de animação da página e as funções de progresso |
+| `assets/js/filme.js` | Filme da Locadora: câmera, placas e os oito pedidos |
+| `assets/js/cenas.js` | Animações dos outros projetos |
+| `assets/js/esteiras.js`, `simbolos.js` | Faixas da stack e os símbolos |
 | `assets/js/site.js` | Tema (sistema / claro / escuro) e menu mobile |
 | `assets/js/geo-playground.js` | Playground que roda o `demo/nexo/js/geo_core.js` sobre a cidade fictícia de `assets/js/geo-town.js` |
 | `demo/nexo/` | **NEXO**: demo navegável de um sistema de gestão de operações de campo (100% no navegador, dados cifrados, PDFs, mapas KML). Dados fictícios. |
@@ -47,17 +50,18 @@ Os valores monetários passaram de `float` para `BigDecimal` (`numeric(12,2)`). 
 
 ## Projeto novo na página
 
-1. Em `index.html`, copie uma `<section class="cena">` e troque os textos. Cada `<li data-placa="...">` é uma camada, de cima para baixo.
-2. Use um desenho que já existe em `placas.js` ou escreva outro em `D`: um plano de 200 x 150 e, se precisar, volumes com `caixa()`.
-3. Acrescente a sigla do projeto em `NOMES` (`camadas.js`), um botão em `.filtros` e a sigla no `data-p` das tecnologias dele.
+1. Em `index.html`, copie uma `<section class="proj">` e troque os textos. Os `data-i` escolhem o símbolo em `simbolos.js`.
+2. Escreva a animação em `cenas.js` como uma função que recebe o progresso de 0 a 1 e desenha aquele instante. Registre em `inicio.js` com `cena()`.
+3. Acrescente a sigla do projeto em `NOMES` (`esteiras.js`) e no `data-p` das tecnologias dele.
 
 ## Movimento
 
-- A rolagem controla a abertura das camadas (`--e`, de 0 a 1). Tudo é reversível e um laço só cuida de todos os modelos visíveis; ele dorme quando nada muda.
-- O movimento usa `transform` e `opacity`. As três curvas estão no começo de `camadas.css`.
-- Com `prefers-reduced-motion: reduce`, as camadas já aparecem abertas e a página não prende a rolagem.
-- Sem JavaScript, as camadas viram lista de texto e os links continuam funcionando.
+- Cada cena é função da rolagem, então voltar a página desfaz a animação. Um laço só cuida de todas e dorme quando nada muda.
+- No filme, cada placa é um contexto 3D separado e a ordem de pintura vem do `z-index`. Juntar tudo em um `preserve-3d` faz o Chrome errar a ordem das faces.
+- As faixas da stack andam sozinhas; o botão "Parar e ver a lista" troca por uma lista fixa.
+- Com `prefers-reduced-motion: reduce`, as cenas aparecem no estado final e a página não prende a rolagem.
+- Sem JavaScript, os textos, os links e a lista de tecnologias continuam na página.
 
 ## Licença
 
-Código (HTML, CSS, JS, `lab/`, `demo/`, `codigo/`): [MIT](LICENSE). Textos, capturas de tela e imagens do portfólio: todos os direitos reservados. Bibliotecas de terceiros em `demo/nexo/vendor/` e as fontes em `assets/fonts/` (OFL) mantêm as próprias licenças.
+Código (HTML, CSS, JS, `lab/`, `demo/`, `codigo/`): [MIT](LICENSE). Textos, capturas de tela e imagens do portfólio: todos os direitos reservados. Bibliotecas de terceiros em `demo/nexo/vendor/` e as fontes em `assets/fonts/` (OFL) e os ícones de `simbolos.js` (Simple Icons, CC0; Devicon, MIT) mantêm as próprias licenças.

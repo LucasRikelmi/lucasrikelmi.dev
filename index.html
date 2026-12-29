@@ -23,12 +23,15 @@
 <meta name="twitter:title" content="Lucas Rikelmi | Desenvolvedor">
 <meta name="twitter:description" content="Projetos abertos por dentro, da tela ao servidor: Locadora, Candeia, NEXO, simulador RISC-V e o mapa do CNEFE.">
 <meta name="twitter:image" content="https://lucasrikelmi.dev/assets/img/og.png">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3e4e8" data-default="#f3e4e8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b0716" data-default="#2b0716">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#2130f0" data-default="#2130f0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070b3d" data-default="#070b3d">
 <script>
   // Aplica o tema salvo antes da primeira pintura (sem "flash" do tema errado).
   (function () {
-    var r = document.documentElement; r.classList.add("js");
+    var r = document.documentElement; r.classList.add("js"); var mq = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 37rem)"), lg = innerWidth;
+    r.classList.toggle("anima", mq.matches);
+    // Só reavalia ao girar a tela: a barra do navegador no celular muda a altura e faria a página pular
+    addEventListener("resize", function () { if (innerWidth !== lg) { lg = innerWidth; r.classList.toggle("anima", mq.matches); } });
     // Cookie no domínio lucasrikelmi.dev: a escolha vale também em candeia.lucasrikelmi.dev.
     try { var c = document.cookie.match(/(?:^|; )tema=(light|dark|system)/); var t = c ? c[1] : localStorage.getItem("tema"); if (t === "light" || t === "dark") r.dataset.theme = t; } catch (e) {}
   })();
@@ -54,7 +57,7 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="assets/fonts/archivo-condensada.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/camadas.css">
+<link rel="stylesheet" href="assets/css/inicio.css">
 </head>
 <body>
 <a class="pula" href="#projetos">Pular para os projetos</a>
@@ -77,153 +80,112 @@
 </nav>
 
 <main>
-  <div class="abertura" id="topo">
-    <div class="falas">
-      <header>
+  <section class="filme" id="topo" aria-label="Apresentação e Locadora, o projeto principal">
+    <div class="palco">
+      <div class="cena3d" aria-hidden="true"><div class="mundo">
+        <div class="placa serv"><div class="cubo web"><i></i><i></i><b>web</b></div><div class="cubo api"><i></i><i></i><b>api</b></div><div class="cubo pg"><i></i><i></i><b>PostgreSQL</b></div></div>
+        <div class="placa banco"><p>veiculo</p><div class="linha"><span>QWE7J12</span><span>Polo Track</span><span class="st">DISPONIVEL</span></div><div class="linha"><span>RBX4A21</span><span>Mobi Like</span><span class="st">ALUGADO</span></div><div class="linha alvo"><span>KJH5E09</span><span>Virtus Highline</span><span class="st">DISPONIVEL</span></div><div class="linha"><span>PLM3D88</span><span>Corolla XEi</span><span class="st">ALUGADO</span></div></div>
+        <div class="placa api"><div class="cubo mod"><i></i><i></i><b>Marcas</b></div><div class="cubo mod"><i></i><i></i><b>Modelos</b></div><div class="cubo mod"><i></i><i></i><b>Categorias</b></div><div class="cubo mod"><i></i><i></i><b>Veículos</b></div><div class="cubo mod"><i></i><i></i><b>Clientes</b></div><div class="cubo mod"><i></i><i></i><b>Usuários</b></div><div class="cubo mod"><i></i><i></i><b>Acesso</b></div><div class="cubo mod ct"><i></i><i></i><b>Contratos</b></div><div class="cubo mod"><i></i><i></i><b>Financeiro</b></div></div>
+        <div class="placa tela"><img src="assets/img/locadora-frota.webp" width="1360" height="850" alt="" fetchpriority="high"><span class="mira"></span></div>
+        <div class="pedidos"></div>
+      </div></div>
+      <ul class="etiquetas" aria-hidden="true"><li data-l="tela"><b>Tela</b>React 19, TypeScript</li><li data-l="api"><b>API</b>Java 17, Spring Boot 3</li><li data-l="banco"><b>Banco</b>PostgreSQL 16</li><li data-l="serv"><b>Entrega</b>Docker na Azure</li></ul>
+      <header class="abre">
         <h1>Faço o sistema inteiro, da tela ao servidor.</h1>
-        <p>Sou Lucas Rikelmi, desenvolvedor em Goiás. Role a página e veja cada projeto se abrir em camadas.</p>
-        <p class="aberto">Aberto a vagas e a projetos freelance.</p>
+        <p>Sou Lucas Rikelmi, desenvolvedor em Goiás. Aberto a vagas e a projetos freelance.</p>
+        <div class="acoes"><a class="botao" href="#projetos">Ver os projetos</a><a href="#contato">Falar comigo</a></div>
       </header>
-      <section id="projetos" aria-label="Projetos"><div id="p-loc">
-      <div class="texto">
-        <p class="nome">Locadora</p>
-        <h3>Um carro, oito pedidos, um contrato.</h3>
-        <p>Sistema completo para locadora de veículos, no ar. Quando vários atendentes disputam o mesmo carro no mesmo instante, só um fecha o contrato, e os outros recebem a recusa na hora.</p>
-        <div class="acoes"><a class="botao" href="https://locadora.lucasrikelmi.dev" target="_blank" rel="noopener">Abrir a Locadora</a><a href="https://github.com/LucasRikelmi/locadora" target="_blank" rel="noopener">Código no GitHub</a><a href="demo/locadora/locacao.html">Simular a disputa pelo carro</a></div>
+      <ol class="falas" aria-label="Como a Locadora resolve a disputa por um carro">
+        <li><b>Oito atendentes clicam no mesmo carro.</b></li>
+        <li><b>Os oito pedidos chegam juntos à API.</b><span>Ela confere o perfil de quem pediu e calcula o preço no servidor.</span></li>
+        <li><b>O banco tranca o carro para um só.</b><span>Um <code>SELECT ... FOR UPDATE</code> segura a linha, e os outros sete esperam a vez.</span></li>
+        <li><b>Um contrato aberto, sete recusas na hora.</b><span>Ninguém vende o mesmo carro duas vezes.</span></li>
+      </ol>
+      <div class="final" id="p-loc">
+        <p class="nome">Locadora, no ar</p>
+        <h2>Um carro, oito pedidos, um contrato.</h2>
+        <p>Sistema completo para locadora de veículos: frota, contratos, devolução com avarias, financeiro e três perfis de acesso.</p>
+        <div class="acoes"><a class="botao" href="https://locadora.lucasrikelmi.dev" target="_blank" rel="noopener">Abrir a Locadora</a><a href="https://github.com/LucasRikelmi/locadora" target="_blank" rel="noopener">Código no GitHub</a><a href="assets/img/locadora-hoje.webp" data-ver="locadora-hoje:1360x850,locadora-frota:1360x850,locadora-entrar:1360x850">Ver as telas</a></div>
         <p class="nota">Entre com <code>operador</code> ou <code>gestor</code>, senha <code>locadora-demo</code>. Os dados são fictícios e voltam ao original toda madrugada.</p>
       </div>
-      </div></section>
-    </div>
-    <div class="fixo">
-      <div class="modelo " data-nome="Locadora">
-        <ol>
-          <li data-placa="estrada"><b>Tela</b> <span>React 19, TypeScript, Tailwind</span><p>Cada contrato é uma pista de estrada, e o carro avança até o dia da devolução. O operador vê o que vence hoje sem abrir tabela. <a href="assets/img/locadora-hoje.webp" data-ver="locadora-hoje:1360x850,locadora-frota:1360x850,locadora-entrar:1360x850">Ver as telas</a></p></li>
-          <li data-placa="modulos"><b>API</b> <span>Java 17, Spring Boot 3, JWT</span><p>Nove módulos REST. A API confere o perfil a cada requisição e calcula o preço no servidor, em <code>BigDecimal</code>. O navegador nunca manda o valor.</p></li>
-          <li data-placa="tabelas"><b>Banco</b> <span>PostgreSQL 16, Flyway</span><p>Um <code>SELECT ... FOR UPDATE</code> segura o veículo durante a reserva, e <code>@Version</code> é a segunda barreira. Testado com oito pedidos simultâneos.</p></li>
-          <li data-placa="caixas"><b>Entrega</b> <span>Docker, Azure, GitHub Actions</span><p>A mesma imagem roda no teste e na máquina da Azure. Cada envio passa por JUnit com Testcontainers, Vitest e Playwright.</p></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <section class="cena" id="p-candeia" aria-label="Candeia">
-    <div class="palco">
-      <div class="texto">
-        <p class="nome">Candeia</p>
-        <h3>Acha o endereço e diz quanto pode errar.</h3>
-        <p>Biblioteca aberta, publicada no npm, que transforma endereço brasileiro em coordenada sem servidor. Entende quadra e lote, e cada resposta traz o método usado e o raio de erro em metros.</p>
-        <div class="acoes"><a class="botao" href="https://candeia.lucasrikelmi.dev/exemplo/" target="_blank" rel="noopener">Testar um endereço</a><a href="https://github.com/LucasRikelmi/candeia" target="_blank" rel="noopener">Código no GitHub</a><a href="https://www.npmjs.com/package/candeia" target="_blank" rel="noopener">Pacote no npm</a><a href="https://dados.lucasrikelmi.dev" target="_blank" rel="noopener">Índice de dados</a></div>
-        <p class="nota">No teste sintético, 74,5% das respostas caem a até 100 m do ponto certo. O gabarito vem da mesma base, então o número é otimista: <a href="https://github.com/LucasRikelmi/candeia#readme">como ler</a>. Fonte: CNEFE, Censo 2022, IBGE.</p>
-      </div>
-      <div class="modelo " data-nome="Candeia">
-        <ol>
-          <li data-placa="ponto"><b>Resposta</b> <span>ponto, método e raio de erro</span><p>Em vez de uma nota de confiança solta, a resposta diz se achou o número, o lote ou só a rua, e até onde o ponto pode estar errado.</p></li>
-          <li data-placa="blocos"><b>Busca</b> <span>Jaro-Winkler, bloqueio por token</span><p>Só compara ruas que têm ao menos uma palavra em comum com a consulta. Bairro e CEP desempatam ruas de mesmo nome.</p></li>
-          <li data-placa="grade"><b>Índice</b> <span>um arquivo por município, sha256</span><p>Baixa só o município consultado. No pior caso, São Paulo capital, são cerca de 1,3 MB, e cada arquivo é conferido contra o manifesto.</p></li>
-          <li data-placa="luzes"><b>Origem</b> <span>CNEFE 2022, DuckDB, Parquet</span><p>18,2 GB de CSV viram 3,2 GB de Parquet e depois o índice. O CI roda o teste em todo pull request e falha se algum grupo cair mais de um ponto.</p></li>
-        </ol>
-      </div>
     </div>
   </section>
 
-  <section class="cena noite" id="brasil" aria-label="Brasil aceso">
-    <div class="palco">
-      <div class="texto">
-        <p class="nome">Brasil aceso</p>
-        <h3>Cada luz é um município.</h3>
-        <p>Mapa dos 5.570 municípios feito com 111 milhões de registros do Censo 2022. Mostra onde mais se construía, onde há mais apartamentos e onde falta número na porta.</p>
-        <div class="acoes"><a class="botao" href="lab/cnefe/">Abrir o mapa</a><a href="https://github.com/LucasRikelmi/lucasrikelmi.dev/tree/main/lab/cnefe" target="_blank" rel="noopener">Código e dados</a></div>
-        <p class="nota">Fonte: IBGE, CNEFE e Censo Demográfico 2022.</p>
-      </div>
-      <div class="modelo " data-nome="Brasil aceso">
-        <ol>
-          <li data-placa="mapa"><b>Mapa</b> <span>Canvas, JavaScript</span><p>Página sem biblioteca. Escolher um estado aproxima o mapa e desenha o limite de cada município.</p></li>
-          <li data-placa="barras"><b>Relatório</b> <span>Power BI, DAX, TMDL</span><p>Os mesmos dados num relatório de quatro páginas. Ele exige login da organização, então aqui vão as capturas. <a href="assets/img/powerbi-obras.webp" data-ver="powerbi-obras:980x550,powerbi-apartamentos:980x550,powerbi-semnumero:980x550,powerbi-servicos:980x550">Ver o relatório</a></p></li>
-          <li data-placa="funil"><b>Agregação</b> <span>Python, DuckDB, SQL</span><p>111 milhões de linhas viram uma por município. O total de 106.814.877 endereços bate com o do IBGE.</p></li>
-          <li data-placa="linhas"><b>Fonte</b> <span>IBGE, CNEFE e Censo 2022</span><p>Só dados públicos, baixados do próprio IBGE.</p></li>
-        </ol>
-      </div>
+  <div id="projetos"></div>
+  <section class="brasil noite" id="brasil" aria-label="Brasil aceso"><div class="palco">
+    <canvas aria-hidden="true"></canvas>
+    <div class="texto">
+      <p class="nome">Brasil aceso</p>
+      <h2>Cada luz é um município.</h2>
+      <p>Mapa dos 5.570 municípios feito com 111 milhões de registros do Censo 2022. Mostra onde mais se construía, onde há mais apartamentos e onde falta número na porta.</p>
+      <div class="acoes"><a class="botao" href="lab/cnefe/">Abrir o mapa</a><a href="https://github.com/LucasRikelmi/lucasrikelmi.dev/tree/main/lab/cnefe" target="_blank" rel="noopener">Código e dados</a><a href="assets/img/powerbi-obras.webp" data-ver="powerbi-obras:980x550,powerbi-apartamentos:980x550,powerbi-semnumero:980x550,powerbi-servicos:980x550">Ver o relatório em Power BI</a></div>
+      <ul class="usa" aria-label="Tecnologias"><li data-i="python">Python</li><li data-i="duckdb">DuckDB</li><li data-i="sql">SQL</li><li data-i="canvas">Canvas</li><li data-i="powerbi">Power BI</li><li data-i="dax">DAX e TMDL</li></ul>
+      <p class="nota">Fonte: IBGE, CNEFE e Censo Demográfico 2022.</p>
+    </div>
+  </div></section>
+
+  <section class="proj" id="p-candeia" aria-label="Candeia">
+    <div class="quadro q-candeia" aria-hidden="true"><svg viewBox="0 0 640 520">
+      <g class="partes"><g class="pt1"><text x="0" y="62">Rua Oito,</text></g><g class="pt2"><text x="252" y="62">Qd. 21</text></g><g class="pt3"><text x="452" y="62">Lt. 4</text></g></g>
+      <g class="lidas"><text x="0" y="112">rua 8</text><text x="252" y="112">quadra 21</text><text x="452" y="112">lote 4</text></g>
+      <g class="ruas"><path d="M0 190H640M0 310H640M0 430H640M90 150V520M260 150V520M430 150V520M600 150V520"/></g>
+      <path class="rua8" d="M0 310H640"/><rect class="quadra" x="272" y="322" width="146" height="96"/><g class="lotes"><path d="M308 322V418M345 322V418M381 322V418M272 370H418"/></g><rect class="lote" x="381" y="322" width="37" height="48"/>
+      <circle class="raio" cx="399" cy="346" r="150"/><path class="pino" d="M399 346s-22-26-22-42a22 22 0 0 1 44 0c0 16-22 42-22 42z"/>
+    </svg></div>
+    <div class="texto">
+      <p class="nome">Candeia</p>
+      <h2>Acha o endereço e diz quanto pode errar.</h2>
+      <p>Biblioteca aberta, publicada no npm, que transforma endereço brasileiro em coordenada sem servidor. Entende quadra e lote, e cada resposta traz o método usado e o raio de erro em metros.</p>
+      <div class="acoes"><a class="botao" href="https://candeia.lucasrikelmi.dev/exemplo/" target="_blank" rel="noopener">Testar um endereço</a><a href="https://github.com/LucasRikelmi/candeia" target="_blank" rel="noopener">Código no GitHub</a><a href="https://www.npmjs.com/package/candeia" target="_blank" rel="noopener">Pacote no npm</a><a href="https://dados.lucasrikelmi.dev" target="_blank" rel="noopener">Índice de dados</a></div>
+      <ul class="usa" aria-label="Tecnologias"><li data-i="js">JavaScript</li><li data-i="node">Node.js</li><li data-i="python">Python</li><li data-i="duckdb">DuckDB</li><li data-i="parquet">Parquet</li><li data-i="npm">npm</li><li data-i="cloudflare">Cloudflare R2</li></ul>
+      <p class="nota">No teste sintético, 74,5% das respostas caem a até 100 m do ponto certo. O gabarito vem da mesma base, então o número é otimista: <a href="https://github.com/LucasRikelmi/candeia#readme">como ler</a>. Fonte: CNEFE, Censo 2022, IBGE.</p>
     </div>
   </section>
 
-  <section class="cena" id="laboratorio" aria-label="Simulador RV32">
-    <div class="palco">
-      <div class="texto">
-        <p class="nome">Simulador RV32</p>
-        <h3>Veja a memória trabalhar, ciclo a ciclo.</h3>
-        <p>Um computador RISC-V inteiro que você pausa e avança passo a passo: processador, cache, barramento disputado, DMA e interrupções. Nasceu como planilha em VBA num seminário da faculdade.</p>
-        <div class="acoes"><a class="botao" href="https://simulador.lucasrikelmi.dev/" target="_blank" rel="noopener">Abrir o simulador</a><a href="https://simulador.lucasrikelmi.dev/#ideia" target="_blank" rel="noopener">Entender a ideia</a><a href="https://github.com/LucasRikelmi/simulador-rv32" target="_blank" rel="noopener">Código e testes</a></div>
-        <figure class="medida" id="medida"><figcaption>Ciclos para copiar 256 bytes, medidos agora no seu navegador</figcaption><div><span>CPU</span><i><b id="m-cpu" style="--v:1"></b></i><output id="m-cpu-v">2.760</output></div><div><span>DMA</span><i><b class="dma" id="m-dma" style="--v:.0877"></b></i><output id="m-dma-v">242</output></div></figure>
-      </div>
-      <div class="modelo " data-nome="Simulador RV32">
-        <ol>
-          <li data-placa="sinais"><b>Tela</b> <span>Angular 22, TypeScript</span><p>A interface só mostra o estado da máquina. O núcleo não conhece a tela e é testado sozinho.</p></li>
-          <li data-placa="chip"><b>CPU</b> <span>RV32I, interrupções</span><p>Executa um subconjunto do RV32I e atende interrupções dos periféricos mapeados em memória.</p></li>
-          <li data-placa="trilhas"><b>Barramento</b> <span>cache L1, DMA em rajada</span><p>CPU e DMA disputam o mesmo barramento. O árbitro decide quem usa cada ciclo, e dá para ver a espera.</p></li>
-          <li data-placa="grade"><b>Memória</b> <span>programas em Assembly</span><p>Os programas de exemplo escrevem e copiam blocos aqui, e o simulador conta cada acesso.</p></li>
-        </ol>
-      </div>
+  <section class="proj inv clara" id="laboratorio" aria-label="Simulador RV32">
+    <div class="quadro q-sim"><canvas aria-hidden="true"></canvas><p class="placar"><span>CPU <b id="r-cpu">0</b> de 256 bytes</span><span>DMA <b id="r-dma">0</b> de 256 bytes</span></p><p class="ciclo">ciclo <b id="r-ciclo">0</b></p></div>
+    <div class="texto">
+      <p class="nome">Simulador RV32</p>
+      <h2>Veja a memória trabalhar, ciclo a ciclo.</h2>
+      <p>Um computador RISC-V inteiro que você pausa e avança passo a passo: processador, cache, barramento disputado, DMA e interrupções. Nasceu como planilha em VBA num seminário da faculdade.</p>
+      <div class="acoes"><a class="botao" href="https://simulador.lucasrikelmi.dev/" target="_blank" rel="noopener">Abrir o simulador</a><a href="https://simulador.lucasrikelmi.dev/#ideia" target="_blank" rel="noopener">Entender a ideia</a><a href="https://github.com/LucasRikelmi/simulador-rv32" target="_blank" rel="noopener">Código e testes</a></div>
+      <ul class="usa" aria-label="Tecnologias"><li data-i="angular">Angular 22</li><li data-i="ts">TypeScript</li><li data-i="riscv">RISC-V</li><li data-i="chip">Cache e DMA</li><li data-i="terminal">Assembly</li><li data-i="vitest">Vitest</li></ul>
     </div>
   </section>
 
-  <section class="cena" id="p-nexo" aria-label="NEXO">
-    <div class="palco">
-      <div class="texto">
-        <p class="nome">NEXO</p>
-        <h3>Os dados ficam na máquina de quem usa.</h3>
-        <p>Plataforma para equipes que acompanham centenas de empresas em campo. Importa bases, gera documentos em PDF, cruza contatos e projeta metas, tudo dentro do navegador.</p>
-        <div class="acoes"><a class="botao" href="demo/nexo/index.html">Abrir a demonstração</a><a href="demo/nexo/controle.html">Ir direto ao Controle</a><a href="https://github.com/LucasRikelmi/lucasrikelmi.dev/tree/main/demo/nexo" target="_blank" rel="noopener">Código da demo</a></div>
-        <p class="nota">Cenário fictício: empresas, pessoas e documentos são inventados. A cifra continua ativa, só o pedido de senha é pulado.</p>
-      </div>
-      <div class="modelo " data-nome="NEXO">
-        <ol>
-          <li data-placa="painel"><b>Tela</b> <span>Chart.js, cinco telas</span><p>Painel, controle, planejamento, sincronização e mapa, com tema claro e escuro. <a href="assets/img/nexo-dashboard.webp" data-ver="nexo-dashboard:1600x1000,nexo-controle:1600x1000,nexo-planejamento:1600x1000,nexo-sincronizacao:1600x1000">Ver as telas</a></p></li>
-          <li data-placa="folhas"><b>Motores</b> <span>jsPDF, KML, geocodificação</span><p>Cinco tipos de documento montados por blocos, com texto vetorial. Um lote de dez empresas sai em cerca de 220 KB.</p></li>
-          <li data-placa="cofre"><b>Cofre</b> <span>AES-256-GCM, Argon2id</span><p>A chave nasce da senha e vive só na memória. Há bloqueio por inatividade e limite de tentativas.</p></li>
-          <li data-placa="linhas"><b>Arquivo</b> <span>CSV em streaming</span><p>Lê milhões de linhas sem travar a aba, detectando codificação e separador no caminho.</p></li>
-        </ol>
-      </div>
+  <section class="proj" id="p-nexo" aria-label="NEXO">
+    <div class="quadro q-nexo" aria-hidden="true"><pre></pre><p class="estado"></p></div>
+    <div class="texto">
+      <p class="nome">NEXO</p>
+      <h2>Os dados ficam na máquina de quem usa.</h2>
+      <p>Plataforma para equipes que acompanham centenas de empresas em campo. Importa bases, gera documentos em PDF, cruza contatos e projeta metas, tudo dentro do navegador.</p>
+      <div class="acoes"><a class="botao" href="demo/nexo/index.html">Abrir a demonstração</a><a href="demo/nexo/controle.html">Ir direto ao Controle</a><a href="https://github.com/LucasRikelmi/lucasrikelmi.dev/tree/main/demo/nexo" target="_blank" rel="noopener">Código da demo</a><a href="assets/img/nexo-dashboard.webp" data-ver="nexo-dashboard:1600x1000,nexo-controle:1600x1000,nexo-planejamento:1600x1000,nexo-sincronizacao:1600x1000">Ver as telas</a></div>
+      <ul class="usa" aria-label="Tecnologias"><li data-i="js">JavaScript</li><li data-i="escudo">Web Crypto</li><li data-i="cadeado">AES-256-GCM</li><li data-i="chave">Argon2id</li><li data-i="chart">Chart.js</li><li data-i="earth">KML</li></ul>
+      <p class="nota">Cenário fictício: empresas, pessoas e documentos são inventados. A cifra continua ativa, só o pedido de senha é pulado.</p>
     </div>
   </section>
 
-  <section class="cena" id="p-benigno" aria-label="Benigno">
-    <div class="palco">
-      <div class="texto">
-        <p class="nome">Benigno</p>
-        <h3>Um minuto por semana para ouvir a equipe.</h3>
-        <p>Projeto de faculdade com quatro pessoas: metas, humor e carga de trabalho num check-in curto, com aviso ao gestor quando algo pede conversa. Fiz o front-end e parte da arquitetura.</p>
-        <div class="acoes"><a class="botao" href="https://lucasrikelmi.github.io/benigno-gestao-competencias/" target="_blank" rel="noopener">Abrir a demonstração</a><a href="https://github.com/LucasRikelmi/benigno-gestao-competencias" target="_blank" rel="noopener">Código da equipe</a></div>
-        <p class="nota">A demonstração usa uma API simulada no navegador e dados fictícios. A API em Node.js é de outra integrante da equipe.</p>
-      </div>
-      <div class="modelo " data-nome="Benigno">
-        <ol>
-          <li data-placa="formulario"><b>Tela</b> <span>HTML, CSS, JavaScript puro</span><p>Sem framework: módulos ES, rotas por hash e uma tela por caso de uso. Cada perfil vê só o que pode ver.</p></li>
-          <li data-placa="modulos"><b>Contrato</b> <span>OpenAPI, API simulada</span><p>O front foi escrito contra o contrato da API, com um servidor fictício que devolve também os erros.</p></li>
-          <li data-placa="pastas"><b>Arquitetura</b> <span>casos de uso, diagramas, Kanban</span><p>Documento de arquitetura feito em equipe, com decisões registradas e revisão por pull request.</p></li>
-        </ol>
-      </div>
+  <section class="proj inv clara" id="p-benigno" aria-label="Benigno">
+    <div class="quadro q-ben" aria-hidden="true"><svg viewBox="0 0 640 400"><g class="niveis"><path d="M0 60H640M0 130H640M0 200H640M0 270H640M0 340H640"/></g><path class="humor" pathLength="1" d="M20 130C70 130 70 60 110 60S160 130 200 130 250 200 290 200 340 130 380 130 430 200 470 200 520 270 560 270"/><circle class="aviso" cx="560" cy="270" r="15"/><text class="sem" x="20" y="386">oito semanas de check-in</text><g class="balao"><rect x="330" y="300" width="300" height="52" rx="8"/><text x="350" y="333">Humor baixo: conversar</text></g></svg></div>
+    <div class="texto">
+      <p class="nome">Benigno</p>
+      <h2>Um minuto por semana para ouvir a equipe.</h2>
+      <p>Projeto de faculdade com quatro pessoas: metas, humor e carga de trabalho num check-in curto, com aviso ao gestor quando algo pede conversa. Fiz o front-end e parte da arquitetura.</p>
+      <div class="acoes"><a class="botao" href="https://lucasrikelmi.github.io/benigno-gestao-competencias/" target="_blank" rel="noopener">Abrir a demonstração</a><a href="https://github.com/LucasRikelmi/benigno-gestao-competencias" target="_blank" rel="noopener">Código da equipe</a></div>
+      <ul class="usa" aria-label="Tecnologias"><li data-i="js">JavaScript</li><li data-i="html">HTML e CSS</li><li data-i="openapi">OpenAPI</li><li data-i="actions">GitHub Actions</li></ul>
+      <p class="nota">A demonstração usa uma API simulada no navegador e dados fictícios. A API em Node.js é de outra integrante da equipe.</p>
     </div>
   </section>
 
   <section class="stack" id="stack" aria-labelledby="t-stack">
     <div class="topo-stack">
       <h2 id="t-stack">Com o que eu construo</h2>
-      <p>Tudo aqui está em algum projeto desta página. Escolha um projeto, uma camada ou uma tecnologia.</p>
+      <div><p>Tudo aqui está em algum projeto desta página. Arraste uma faixa ou clique num nome para ver onde.</p><button class="para" type="button" aria-pressed="false" hidden>Parar e ver a lista</button></div>
     </div>
-    <div class="filtros" hidden>
-      <div role="group" aria-label="Filtrar por projeto"><button type="button" data-f="p:loc" aria-pressed="false">Locadora</button><button type="button" data-f="p:can" aria-pressed="false">Candeia</button><button type="button" data-f="p:bra" aria-pressed="false">Brasil aceso</button><button type="button" data-f="p:sim" aria-pressed="false">Simulador RV32</button><button type="button" data-f="p:nex" aria-pressed="false">NEXO</button><button type="button" data-f="p:ben" aria-pressed="false">Benigno</button></div>
-      <div role="group" aria-label="Filtrar por camada"><button type="button" data-f="c:tela" aria-pressed="false">Tela</button><button type="button" data-f="c:servidor" aria-pressed="false">Servidor</button><button type="button" data-f="c:dados" aria-pressed="false">Dados</button><button type="button" data-f="c:entrega" aria-pressed="false">Entrega</button><button type="button" data-f="c:testes" aria-pressed="false">Testes</button><button type="button" data-f="c:seguranca" aria-pressed="false">Segurança</button><button type="button" data-f="c:mapas" aria-pressed="false">Mapas</button><button type="button" data-f="c:baixo" aria-pressed="false">Baixo nível</button></div>
-    </div>
-    <ul class="muro">
-          <li data-p="loc" data-c="tela">React 19</li><li data-p="sim" data-c="tela">Angular 22</li><li data-p="loc sim" data-c="tela">TypeScript</li><li data-p="can nex bra ben" data-c="tela">JavaScript</li><li data-p="loc" data-c="tela">Tailwind CSS</li><li data-p="loc" data-c="tela">shadcn/ui</li><li data-p="loc" data-c="tela">TanStack Query</li><li data-p="loc" data-c="tela">Vite</li><li data-p="bra" data-c="tela">Canvas</li><li data-p="nex" data-c="tela">Chart.js</li><li data-p="loc can nex sim bra ben" data-c="tela">HTML e CSS</li>
-          <li data-p="loc" data-c="servidor">Java 17</li><li data-p="loc" data-c="servidor">Spring Boot 3</li><li data-p="loc" data-c="servidor">Spring Security</li><li data-p="loc" data-c="servidor">JPA e Hibernate</li><li data-p="loc" data-c="servidor">API REST</li><li data-p="ben" data-c="servidor">OpenAPI</li><li data-p="can sim ben" data-c="servidor">Node.js</li><li data-p="can bra" data-c="servidor">Python</li>
-          <li data-p="loc" data-c="dados">PostgreSQL 16</li><li data-p="loc bra can" data-c="dados">SQL</li><li data-p="loc" data-c="dados">Flyway</li><li data-p="can bra" data-c="dados">DuckDB</li><li data-p="can" data-c="dados">Parquet</li><li data-p="bra" data-c="dados">Power BI</li><li data-p="bra" data-c="dados">DAX e TMDL</li><li data-p="nex" data-c="dados">CSV em streaming</li><li data-p="nex" data-c="dados">IndexedDB</li>
-          <li data-p="loc" data-c="entrega">Docker</li><li data-p="loc" data-c="entrega">Azure</li><li data-p="loc can sim ben" data-c="entrega">GitHub Actions</li><li data-p="can bra ben" data-c="entrega">GitHub Pages</li><li data-p="can" data-c="entrega">npm</li><li data-p="can" data-c="entrega">Cloudflare R2</li>
-          <li data-p="loc" data-c="testes">JUnit 5</li><li data-p="loc" data-c="testes">Testcontainers</li><li data-p="loc" data-c="testes">Playwright</li><li data-p="loc sim" data-c="testes">Vitest</li><li data-p="can sim" data-c="testes">node:test</li><li data-p="can" data-c="testes">Benchmark no CI</li>
-          <li data-p="nex" data-c="seguranca">AES-256-GCM</li><li data-p="nex" data-c="seguranca">Argon2id</li><li data-p="nex" data-c="seguranca">Web Crypto</li><li data-p="loc" data-c="seguranca">JWT</li><li data-p="loc" data-c="seguranca">BCrypt</li>
-          <li data-p="can bra" data-c="mapas">CNEFE</li><li data-p="can nex" data-c="mapas">Geocodificação</li><li data-p="nex" data-c="mapas">KML</li><li data-p="can" data-c="mapas">Leaflet</li>
-          <li data-p="sim" data-c="baixo">RISC-V</li><li data-p="sim" data-c="baixo">Cache e DMA</li><li data-p="sim" data-c="baixo">Interrupções</li><li data-p="sim" data-c="baixo">Assembly</li>
-    </ul>
+    <div class="esteira"><h3>Tela</h3><ul><li data-i="react" data-p="loc">React 19</li><li data-i="angular" data-p="sim">Angular 22</li><li data-i="ts" data-p="loc sim">TypeScript</li><li data-i="js" data-p="can nex bra ben">JavaScript</li><li data-i="tailwind" data-p="loc">Tailwind CSS</li><li data-i="shadcn" data-p="loc">shadcn/ui</li><li data-i="query" data-p="loc">TanStack Query</li><li data-i="vite" data-p="loc">Vite</li><li data-i="canvas" data-p="bra">Canvas</li><li data-i="chart" data-p="nex">Chart.js</li><li data-i="html" data-p="loc can nex sim bra ben">HTML e CSS</li></ul></div>
+    <div class="esteira"><h3>Servidor e segurança</h3><ul><li data-i="java" data-p="loc">Java 17</li><li data-i="springboot" data-p="loc">Spring Boot 3</li><li data-i="security" data-p="loc">Spring Security</li><li data-i="hibernate" data-p="loc">JPA e Hibernate</li><li data-i="rest" data-p="loc">API REST</li><li data-i="openapi" data-p="ben">OpenAPI</li><li data-i="node" data-p="can sim ben">Node.js</li><li data-i="python" data-p="can bra">Python</li><li data-i="cadeado" data-p="nex">AES-256-GCM</li><li data-i="chave" data-p="nex">Argon2id</li><li data-i="escudo" data-p="nex">Web Crypto</li><li data-i="jwt" data-p="loc">JWT</li><li data-i="hash" data-p="loc">BCrypt</li></ul></div>
+    <div class="esteira"><h3>Dados e mapas</h3><ul><li data-i="postgres" data-p="loc">PostgreSQL 16</li><li data-i="sql" data-p="loc bra can">SQL</li><li data-i="flyway" data-p="loc">Flyway</li><li data-i="duckdb" data-p="can bra">DuckDB</li><li data-i="parquet" data-p="can">Parquet</li><li data-i="powerbi" data-p="bra">Power BI</li><li data-i="dax" data-p="bra">DAX e TMDL</li><li data-i="csv" data-p="nex">CSV em streaming</li><li data-i="gaveta" data-p="nex">IndexedDB</li><li data-i="casa" data-p="can bra">CNEFE</li><li data-i="pino" data-p="can nex">Geocodificação</li><li data-i="earth" data-p="nex">KML</li><li data-i="leaflet" data-p="can">Leaflet</li></ul></div>
+    <div class="esteira"><h3>Entrega, testes e baixo nível</h3><ul><li data-i="docker" data-p="loc">Docker</li><li data-i="azure" data-p="loc">Azure</li><li data-i="actions" data-p="loc can sim ben">GitHub Actions</li><li data-i="github" data-p="can bra ben">GitHub Pages</li><li data-i="npm" data-p="can">npm</li><li data-i="cloudflare" data-p="can">Cloudflare R2</li><li data-i="junit" data-p="loc">JUnit 5</li><li data-i="caixa" data-p="loc">Testcontainers</li><li data-i="playwright" data-p="loc">Playwright</li><li data-i="vitest" data-p="loc sim">Vitest</li><li data-i="node" data-p="can sim">node:test</li><li data-i="medidor" data-p="can">Benchmark no CI</li><li data-i="riscv" data-p="sim">RISC-V</li><li data-i="chip" data-p="sim">Cache e DMA</li><li data-i="raio" data-p="sim">Interrupções</li><li data-i="terminal" data-p="sim">Assembly</li></ul></div>
     <p class="onde" aria-live="polite"></p>
     <p class="fora">Usei no trabalho ou estudei, sem projeto público: VBA, Windows Server e competições de segurança (CTF).</p>
   </section>
@@ -281,7 +243,6 @@
       <li><a href="https://github.com/LucasRikelmi" target="_blank" rel="noopener">GitHub</a></li>
     </ul>
   </div>
-  <div class="remonta" aria-hidden="true"></div>
   <small>Aparecida de Goiânia, GO. Atendo remoto. <a href="https://github.com/LucasRikelmi/lucasrikelmi.dev" target="_blank" rel="noopener">Código deste site</a></small>
 </footer>
 
@@ -289,6 +250,6 @@
 
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/geo-playground.js" defer></script>
-<script type="module" src="assets/js/camadas.js"></script>
+<script type="module" src="assets/js/inicio.js"></script>
 </body>
 </html>
