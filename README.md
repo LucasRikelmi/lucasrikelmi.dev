@@ -16,7 +16,7 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 | `demo/nexo/` | **NEXO**: demo navegável de um sistema de gestão de operações de campo (100% no navegador, dados cifrados, PDFs, mapas KML). Dados fictícios. |
 | `demo/locadora/` | **Locadora**: front-end do projeto Java com a API Spring simulada no navegador, incluindo o teste de concorrência. |
 | `codigo/locadora-api/` | Código-fonte da API (Java 17, Spring Boot 3, JPA, PostgreSQL, testes com JUnit 5 + H2). |
-| `lab/cpu/` | **Simulador RV32**: CPU, cache L1, barramento, DMA e interrupções ciclo a ciclo. Núcleo em `js/core/` (sem DOM), interface em `js/ui/`. |
+| `lab/cpu/` | Redireciona para o **Simulador RV32**, que tem [repositório próprio](https://github.com/LucasRikelmi/simulador-rv32). `js/core/` é uma cópia compilada do núcleo, usada pela página inicial: não edite aqui, gere lá com `npm run build:core`. |
 
 ## Rodar localmente
 
@@ -24,14 +24,11 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 python3 -m http.server 8000
 ```
 
-Abra `http://localhost:8000`. As demos e o simulador usam módulos ES e precisam ser servidos por HTTP.
+Abra `http://localhost:8000`. As demos usam módulos ES e precisam ser servidos por HTTP.
 
 ## Testes
 
 ```bash
-# Simulador (Node 20+)
-node --test "lab/cpu/tests/*.test.js"
-
 # API Java
 cd codigo/locadora-api
 ./mvnw test
