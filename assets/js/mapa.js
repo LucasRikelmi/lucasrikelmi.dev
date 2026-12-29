@@ -17,8 +17,8 @@ export function mapa(cv, pronto) {
     const L = estreito ? 1088 : 1632, k = L / 1088, w = 1088, h = 680;
     if (cv.width !== L) { cv.width = L; cv.height = L * 0.625; }
     c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = "#070b3d";
-    // Em movimento o fundo cobre só parte do quadro anterior e os pontos deixam rastro; parado, limpa tudo
-    c.globalAlpha = 1 - Math.min(0.55, Math.abs(zoom - antes) * 40); antes = zoom; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
+    // Em movimento o fundo cobre só parte do quadro anterior e os pontos deixam rastro; parado ou em salto, limpa tudo
+    const salto = Math.abs(zoom - antes); c.globalAlpha = salto > 0.08 ? 1 : 1 - Math.min(0.55, salto * 40); antes = zoom; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
     if (!P) return;
     const t = suave(zoom), longe = 50000, final = estreito ? 520 : 400, vista = longe * (final / longe) ** t, e = w / vista;
     const f = (vista - final) / (longe - final), cx = -3000 * f, cy = -4000 * f;
