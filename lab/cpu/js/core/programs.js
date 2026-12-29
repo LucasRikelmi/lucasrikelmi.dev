@@ -1,24 +1,27 @@
 // Programas de exemplo. Reescritos a partir dos 4 cenários da planilha original,
 // agora com MRET/WFI de verdade (sem retorno manual por x30 nem laço de atraso).
-
 function dataWords(n, seed = 0x1234abcd) {
-  const out = [];
-  let x = seed >>> 0;
-  for (let i = 0; i < n; i++) {
-    x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
-    out.push("0x" + x.toString(16).toUpperCase().padStart(8, "0"));
-  }
-  const lines = [];
-  for (let i = 0; i < out.length; i += 4) lines.push("    .word " + out.slice(i, i + 4).join(", "));
-  return lines.join("\n");
+    const out = [];
+    let x = seed >>> 0;
+    for (let i = 0; i < n; i++) {
+        x ^= x << 13;
+        x >>>= 0;
+        x ^= x >>> 17;
+        x ^= x << 5;
+        x >>>= 0;
+        out.push("0x" + x.toString(16).toUpperCase().padStart(8, "0"));
+    }
+    const lines = [];
+    for (let i = 0; i < out.length; i += 4)
+        lines.push("    .word " + out.slice(i, i + 4).join(", "));
+    return lines.join("\n");
 }
-
 export const PROGRAMS = {
-  timer: {
-    name: "Pisca LED (timer + IRQ)",
-    summary: "O timer gera uma interrupção a cada 50 ciclos; a ISR inverte o LED e reconhece a IRQ. Entre uma e outra a CPU dorme em WFI.",
-    cycles: 1200,
-    source: () => `; Pisca LED com interrupção do timer
+    timer: {
+        name: "Pisca LED (timer + IRQ)",
+        summary: "O timer gera uma interrupção a cada 50 ciclos; a ISR inverte o LED e reconhece a IRQ. Entre uma e outra a CPU dorme em WFI.",
+        cycles: 1200,
+        source: () => `; Pisca LED com interrupção do timer
 .org 0
     li   t0, 0x10000000     ; base do TIMER
     li   t1, 50
@@ -40,13 +43,12 @@ isr:
     addi s2, s2, 1          ; contador de piscadas
     mret
 `,
-  },
-
-  dma: {
-    name: "Cópia por DMA",
-    summary: "A CPU programa o DMA (origem, destino, tamanho), dorme em WFI e só acorda na IRQ de conclusão. O DMA move os dados em rajadas pelo barramento.",
-    cycles: 2000,
-    source: (bytes = 64) => `; Cópia de ${bytes} bytes via DMA
+    },
+    dma: {
+        name: "Cópia por DMA",
+        summary: "A CPU programa o DMA (origem, destino, tamanho), dorme em WFI e só acorda na IRQ de conclusão. O DMA move os dados em rajadas pelo barramento.",
+        cycles: 2000,
+        source: (bytes = 64) => `; Cópia de ${bytes} bytes via DMA
 .org 0
     li   t0, 0x10000200     ; base do DMA
     la   t1, src
@@ -75,13 +77,12 @@ ${dataWords(bytes / 4)}
 dst:
     .space ${bytes}
 `,
-  },
-
-  cpucopy: {
-    name: "Cópia pela CPU (LW/SW)",
-    summary: "Mesma cópia do cenário DMA, feita palavra a palavra pela CPU. Cada SW em write-through vira uma transação de barramento, e a CPU espera por ela.",
-    cycles: 4000,
-    source: (bytes = 64) => `; Cópia de ${bytes} bytes pela CPU
+    },
+    cpucopy: {
+        name: "Cópia pela CPU (LW/SW)",
+        summary: "Mesma cópia do cenário DMA, feita palavra a palavra pela CPU. Cada SW em write-through vira uma transação de barramento, e a CPU espera por ela.",
+        cycles: 4000,
+        source: (bytes = 64) => `; Cópia de ${bytes} bytes pela CPU
 .org 0
     la   a0, src
     la   a1, dst
@@ -103,14 +104,13 @@ ${dataWords(bytes / 4)}
 dst:
     .space ${bytes}
 `,
-  },
-
-  console: {
-    name: "Console com eco (IRQ)",
-    summary: "Cada tecla gera uma IRQ do console; a ISR lê o caractere, converte para maiúscula e ecoa na tela.",
-    cycles: 4000,
-    interactive: true,
-    source: () => `; Eco de teclado por interrupção
+    },
+    console: {
+        name: "Console com eco (IRQ)",
+        summary: "Cada tecla gera uma IRQ do console; a ISR lê o caractere, converte para maiúscula e ecoa na tela.",
+        cycles: 4000,
+        interactive: true,
+        source: () => `; Eco de teclado por interrupção
 .org 0
     li   t0, 0x10000100     ; base do CONSOLE
     li   t1, 1
@@ -131,13 +131,12 @@ out:
     sw   t2, 0(t0)          ; ecoa na tela
     mret
 `,
-  },
-
-  stride: {
-    name: "Localidade de cache (passo)",
-    summary: "Soma um vetor de 512 palavras (2 KB, maior que a L1D) com passo configurável. Passo 4 é sequencial; passo 64 cai sempre nos mesmos conjuntos e faz a cache brigar consigo mesma.",
-    cycles: 200000,
-    source: (stride = 4) => `; Soma de vetor com passo de ${stride} bytes
+    },
+    stride: {
+        name: "Localidade de cache (passo)",
+        summary: "Soma um vetor de 512 palavras (2 KB, maior que a L1D) com passo configurável. Passo 4 é sequencial; passo 64 cai sempre nos mesmos conjuntos e faz a cache brigar consigo mesma.",
+        cycles: 200000,
+        source: (stride = 4) => `; Soma de vetor com passo de ${stride} bytes
 .org 0
     li   a0, 0x1000         ; base do vetor
     li   a1, 512            ; nº de elementos
@@ -164,5 +163,5 @@ inner:
     blt  t3, t4, outer
     ecall                   ; s0 = 130816
 `,
-  },
+    },
 };
