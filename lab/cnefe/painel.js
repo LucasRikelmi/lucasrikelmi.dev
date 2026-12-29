@@ -52,7 +52,7 @@ function caixa(itens) {
 }
 // ---- malhas do IBGE: o contorno do país vem no início; os municípios, só do estado escolhido.
 const malhas = {};
-let contorno = null, brilho = 0, quadroBrilho = 0;
+let contorno = null, pais = 1, brilho = 0, quadroBrilho = 0;
 function montar({ t, a, g }) {
   const arcos = a.map((d) => { const p = []; let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; p.push([(x * t[0] + t[2]) * .97, -(y * t[1] + t[3])]); } return p; });
   const usos = arcos.map(() => 0), pos = (i) => (i < 0 ? ~i : i);
@@ -76,14 +76,30 @@ function trazerMalha() {
 }
 const malha = () => (estado === null ? null : malhas[estado]);
 const BRASIL = caixa(M.filter((m) => m.lon < -33));
-function alvoCamera() {
+// ---- zoom livre: `livre` guarda a câmera que a pessoa escolheu; nulo quer dizer enquadramento automático.
+let livre = null;
+const alvoCamera = () => livre ?? enquadrar();
+function enquadrar() {
   const b = estado === null ? BRASIL : malha()?.caixa ?? caixa(estados[estado].itens);
   const estreito = L < 560;
   const folga = estreito ? 16 : 56;
   // No estado, o desenho fica à direita da busca e da legenda para nada cobrir o contorno.
   const lado = estado === null || L < 700 ? 0 : 270, borda = lado ? 28 : folga;
   const k = Math.min((L - lado - borda * 2) / b.w, (A - folga * 2) / b.h);
-  return { x: b.x - lado / 2 / k, y: b.y, k };
+  return { x: b.x - lado / 2 / k, y: b.y, k, b };
+}
+const ZOOM = 14;
+// Aplica a câmera pedida dentro dos limites: nunca menor que o enquadramento, nunca longe do desenho.
+function ajustar(x, y, k, suave) {
+  const f = enquadrar(), lim = (v, c, t) => Math.min(c + t / 2, Math.max(c - t / 2, v));
+  livre = k <= f.k * 1.02 ? null : { x: lim(x, f.b.x, f.b.w), y: lim(y, f.b.y, f.b.h), k: Math.min(k, f.k * ZOOM) };
+  if (suave) animar(); else { concluir(); cam = { ...alvoCamera() }; desenhar(); }
+  tela.classList.toggle("livre", !!livre); $("menos").disabled = $("enquadrar").disabled = !livre; $("mais").disabled = !!livre && livre.k >= f.k * ZOOM * .999;
+}
+// Amplia mantendo parado o lugar que está sob o ponteiro.
+function ampliar(vezes, x = L / 2, y = A / 2, suave) {
+  const c = suave ? alvoCamera() : cam, f = enquadrar(), k = Math.min(f.k * ZOOM, c.k * vezes), mx = (x - L / 2) / c.k + c.x, my = (y - A / 2) / c.k + c.y;
+  ajustar(mx - (x - L / 2) / k, my - (y - A / 2) / k, k, suave);
 }
 const px = (m) => [(m.x - cam.x) * cam.k + L / 2 , (m.y - cam.y) * cam.k + A / 2];
 const raio = (m) => (.7 + Math.sqrt(m.end) / 118) * Math.min(L, A) / 700 * Math.min(2.4, Math.sqrt(cam.k / camBrasil())) + .35;
@@ -94,13 +110,16 @@ function desenhar() {
   const mapear = () => ctx.setTransform(d * cam.k, 0, 0, d * cam.k, d * (L / 2 - cam.x * cam.k), d * (A / 2 - cam.y * cam.k));
   const traco = (c, cor, larg) => { ctx.strokeStyle = cor; ctx.lineWidth = larg / cam.k; ctx.stroke(c); };
   const local = malha(); ctx.lineJoin = "round"; mapear();
-  if (contorno) { traco(contorno.dentro, "#374d74", 1); traco(contorno.fora, "#4a6490", 1.25); }
+  if (contorno && pais) { ctx.globalAlpha = pais; traco(contorno.dentro, "#374d74", 1); traco(contorno.fora, "#4a6490", 1.25); }
+  // Enquanto a malha municipal não chega, o estado já aparece com o próprio contorno.
+  if (contorno && estado !== null && !(local && brilho === 1)) { ctx.globalAlpha = 1 - pais; traco(contorno.areas[estado], "#9db0cb", 1.75); }
   if (local && brilho) {
     for (const m of estados[estado].itens) { ctx.globalAlpha = brilho * (.06 + .46 * m.a); ctx.fillStyle = `rgb(${m.cor[0] | 0},${m.cor[1] | 0},${m.cor[2] | 0})`; ctx.fill(local.areas[m.n]); }
-    ctx.globalAlpha = brilho; traco(local.dentro, "#070d18", 1.25); traco(local.fora, "#9db0cb", 1.75);
+    ctx.globalAlpha = brilho; traco(local.dentro, "#6f84a6", .9); traco(local.fora, "#9db0cb", 1.75);
   }
   ctx.globalAlpha = 1; ctx.setTransform(d, 0, 0, d, 0, 0);
   for (const m of ordem) {
+    if (m.a < .004) continue;
     const [x, y] = px(m); if (x < -40 || y < -40 || x > L + 40 || y > A + 40) continue;
     ctx.globalAlpha = m.a;
     ctx.fillStyle = `rgb(${m.cor[0] | 0},${m.cor[1] | 0},${m.cor[2] | 0})`;
@@ -118,14 +137,18 @@ function pulsar() {
   const t0 = performance.now(), passo = (t) => { onda = Math.min(1, Math.max(0, (t - t0) / 700)); desenhar(); if (onda < 1) quadroOnda = requestAnimationFrame(passo); };
   quadroOnda = requestAnimationFrame(passo);
 }
+// Termina de uma vez a transição de cor em curso, para o gesto não disputar a câmera com ela.
+function concluir() { cancelAnimationFrame(quadro); pais = estado === null ? 1 : 0; for (const m of M) { m.a = m.a1; m.cor = m.c1; } }
 function animar(imediato) {
   const p = PERGUNTAS[chave], fim = alvoCamera(), de = cam ?? fim;
-  M.forEach((m) => { m.a0 = m.a ?? 1; m.a1 = ativo(m) ? 1 : .1; m.c0 = m.cor; m.c1 = RGB[faixa(taxa([m], p), p)]; });
+  M.forEach((m) => { m.a0 = m.a ?? 1; m.a1 = ativo(m) ? 1 : estado !== null && m.uf !== estado ? 0 : .1; m.c0 = m.cor; m.c1 = RGB[faixa(taxa([m], p), p)]; });
   cancelAnimationFrame(quadro);
+  const pais0 = pais, pais1 = estado === null ? 1 : 0;
   const t0 = performance.now(), dura = imediato || calmo.matches ? 0 : 650;
   const passo = (t) => {
     const u = dura ? Math.min(1, Math.max(0, (t - t0) / dura)) : 1, e = 1 - (1 - u) ** 3;
     cam = { x: de.x + (fim.x - de.x) * e, y: de.y + (fim.y - de.y) * e, k: de.k * (fim.k / de.k) ** e };
+    pais = pais0 + (pais1 - pais0) * e;
     for (const m of M) { m.a = m.a0 + (m.a1 - m.a0) * e; m.cor = m.c0.map((v, i) => v + (m.c1[i] - v) * e); }
     desenhar(); if (u < 1) quadro = requestAnimationFrame(passo);
   };
@@ -134,7 +157,7 @@ function animar(imediato) {
 }
 function medir() {
   const r = tela.getBoundingClientRect(); if (!r.width || (r.width === L && r.height === A)) return;
-  L = r.width; A = r.height; const d = devicePixelRatio || 1; tela.width = L * d; tela.height = A * d; cam = null; animar(true);
+  L = r.width; A = r.height; const d = devicePixelRatio || 1; tela.width = L * d; tela.height = A * d; cam = livre = null; animar(true); ajustar(0, 0, 0);
 }
 function perto(ev, limite) {
   const r = tela.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
@@ -144,9 +167,42 @@ function perto(ev, limite) {
   for (const m of M) { if (!ativo(m)) continue; const [a, b] = px(m), d = Math.max(0, Math.hypot(a - x, b - y) - raio(m)); if (d < dist || (d === dist && melhor && m.end < melhor.end)) { dist = d; melhor = m; } }
   return melhor;
 }
-tela.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const m = perto(e, 10); if (m !== passando) { passando = m; tela.style.cursor = m ? "pointer" : ""; ficha(); desenhar(); } });
+let puxando = null, arrastou = false, dedos = null, quadroAviso = 0;
+const ponto = (e) => { const r = tela.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const mover = (dx, dy) => ajustar(cam.x - dx / cam.k, cam.y - dy / cam.k, cam.k);
+// A roda sozinha rola a página; com Ctrl ou ⌘ (e na pinça do touchpad, que chega como Ctrl) ela amplia.
+tela.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey && !e.metaKey) { $("aviso").classList.add("ver"); clearTimeout(quadroAviso); quadroAviso = setTimeout(() => $("aviso").classList.remove("ver"), 1400); return; }
+  e.preventDefault(); $("aviso").classList.remove("ver");
+  const passo = Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
+  ampliar(Math.exp(-passo * .006), ...ponto(e));
+}, { passive: false });
+tela.addEventListener("pointerdown", (e) => { arrastou = false; if (e.pointerType === "touch" || e.button || !livre) return; puxando = [e.clientX, e.clientY]; });
+addEventListener("pointermove", (e) => {
+  if (!puxando) return; const dx = e.clientX - puxando[0], dy = e.clientY - puxando[1];
+  if (!arrastou && Math.hypot(dx, dy) < 5) return;
+  arrastou = true; puxando = [e.clientX, e.clientY]; tela.classList.add("puxa"); mover(dx, dy);
+});
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => { puxando = null; tela.classList.remove("puxa"); });
+// No toque, um dedo só move o mapa depois de ampliado; antes disso ele continua rolando a página.
+const lerDedos = (e) => { const t = [...e.touches].slice(0, 2).map(ponto), n = t.length; return { n, x: t.reduce((s, p) => s + p[0], 0) / n, y: t.reduce((s, p) => s + p[1], 0) / n, d: n > 1 ? Math.hypot(t[0][0] - t[1][0], t[0][1] - t[1][1]) : 0 }; };
+tela.addEventListener("touchstart", (e) => { dedos = lerDedos(e); if (dedos.n > 1) e.preventDefault(); }, { passive: false });
+tela.addEventListener("touchmove", (e) => {
+  const d = lerDedos(e); if (!dedos || (d.n < 2 && !livre)) return;
+  if (d.n < 2 && !arrastou && Math.hypot(d.x - dedos.x, d.y - dedos.y) < 8) return;
+  e.preventDefault(); arrastou = true;
+  if (d.n === dedos.n) { mover(d.x - dedos.x, d.y - dedos.y); if (d.n > 1 && dedos.d) ampliar(d.d / dedos.d, d.x, d.y); }
+  dedos = d;
+}, { passive: false });
+tela.addEventListener("touchend", (e) => { dedos = e.touches.length ? lerDedos(e) : null; });
+$("mais").onclick = () => ampliar(1.8, undefined, undefined, true);
+$("menos").onclick = () => ampliar(1 / 1.8, undefined, undefined, true);
+$("enquadrar").onclick = () => ajustar(0, 0, 0, true);
+tela.addEventListener("pointermove", (e) => { if (e.pointerType === "touch" || puxando) return; const m = perto(e, 10); if (m !== passando) { passando = m; tela.style.cursor = m ? "pointer" : ""; ficha(); desenhar(); } });
 tela.addEventListener("pointerleave", () => { if (passando) { passando = null; ficha(); desenhar(); } });
-tela.addEventListener("click", (e) => { cidade = perto(e, 18); passando = null; ficha(); pulsar(); });
+tela.addEventListener("click", (e) => {
+  if (arrastou) { arrastou = false; return; }
+  cidade = perto(e, 18); passando = null; ficha(); pulsar(); });
 
 // ---- textos e listas
 function ficha() {
@@ -217,12 +273,12 @@ function pintar() {
   $("tudo").hidden = estado === null; ficha();
 }
 let estadoAntes = null;
-function mudar() { pintar(); animar(); if (estado !== estadoAntes) { estadoAntes = estado; trazerMalha(); } }
+function mudar() { pintar(); if (estado !== estadoAntes) livre = null; ajustar(alvoCamera().x, alvoCamera().y, alvoCamera().k, true); if (estado !== estadoAntes) { estadoAntes = estado; trazerMalha(); } }
 $("perguntas").append(...Object.entries(PERGUNTAS).map(([k, p]) => { const b = cel("button", { type: "button", onclick: () => filtrar(() => { chave = k; banda = null; }) }, icone(p.ic), p.rotulo); b.dataset.k = k; return b; }));
-$("tudo").onclick = () => { estado = cidade = porte = banda = null; mudar(); };
+$("tudo").onclick = () => { livre = null; estado = cidade = porte = banda = null; mudar(); };
 
 // ---- busca
-const irPara = (m) => { cidade = m; passando = null; if (!ativo(m)) { porte = banda = null; if (estado !== m.uf) estado = null; mudar(); } $("cidade").value = m.nome; $("achados").hidden = true; ficha(); pulsar(); };
+const irPara = (m) => { cidade = m; passando = null; if (!ativo(m)) { porte = banda = null; if (estado !== m.uf) estado = null; mudar(); } $("cidade").value = m.nome; $("achados").hidden = true; if (livre) ajustar(m.x, m.y, livre.k, true); ficha(); pulsar(); };
 const achar = () => { const q = semAcento($("cidade").value.trim()); return q.length < 2 ? null : M.filter((m) => m.busca.includes(q)).sort((a, b) => b.busca.startsWith(q) - a.busca.startsWith(q) || b.hab - a.hab).slice(0, 5); };
 $("cidade").addEventListener("input", () => {
   const r = achar(); $("achados").hidden = !r;
