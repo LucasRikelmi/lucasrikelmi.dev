@@ -1,0 +1,123 @@
+createOrReplace
+
+	relationship r1_cod_municipio
+		fromColumn: 'Endereços'.cod_municipio
+		toColumn: 'Município'.cod_municipio
+
+	relationship r2_cod_municipio
+		fromColumn: 'Registros'.cod_municipio
+		toColumn: 'Município'.cod_municipio
+
+	relationship r3_cod_especie
+		fromColumn: 'Registros'.cod_especie
+		toColumn: 'Espécie'.cod_especie
+
+	relationship r4_cod_tipo_edificacao
+		fromColumn: 'Registros'.cod_tipo_edificacao
+		toColumn: 'Edificação'.cod_tipo_edificacao
+
+	relationship r5_cod_finalidade_obra
+		fromColumn: 'Registros'.cod_finalidade_obra
+		toColumn: 'Finalidade'.cod_finalidade_obra
+
+	ref table 'Município'
+		column Porte
+			dataType: string
+			sourceColumn: Porte
+			summarizeBy: none
+			sortByColumn: porte_ordem
+
+	ref table Registros
+		measure 'Registros CNEFE' = SUM('Registros'[registros])
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Endereços únicos' = SUM('Endereços'[enderecos])
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Endereços sem número' = SUM('Endereços'[enderecos_sem_numero])
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'População' = SUM('Município'[Habitantes])
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Domicílios' = CALCULATE([Registros CNEFE], 'Espécie'[cod_especie] = 1)
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Obras' = CALCULATE([Registros CNEFE], 'Espécie'[cod_especie] = 7)
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Apartamentos' = CALCULATE([Registros CNEFE], 'Edificação'[cod_tipo_edificacao] = 103)
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Ensino' = CALCULATE([Registros CNEFE], 'Espécie'[cod_especie] = 4)
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Saúde' = CALCULATE([Registros CNEFE], 'Espécie'[cod_especie] = 5)
+			formatString: #,0
+			displayFolder: 1. Contagens
+
+		measure 'Obras por mil domicílios' = DIVIDE([Obras], [Domicílios]) * 1000
+			formatString: #,0.0
+			displayFolder: 2. Indicadores
+
+		measure '% apartamentos' = DIVIDE([Apartamentos], [Domicílios])
+			formatString: 0.0%
+			displayFolder: 2. Indicadores
+
+		measure '% sem número' = DIVIDE([Endereços sem número], [Endereços únicos])
+			formatString: 0.0%
+			displayFolder: 2. Indicadores
+
+		measure 'Ensino por 10 mil hab.' = DIVIDE([Ensino], [População]) * 10000
+			formatString: #,0.0
+			displayFolder: 2. Indicadores
+
+		measure 'Saúde por 10 mil hab.' = DIVIDE([Saúde], [População]) * 10000
+			formatString: #,0.0
+			displayFolder: 2. Indicadores
+
+		measure 'Mapa longitude' = AVERAGE('Município'[Longitude])
+			formatString: 0.00
+			displayFolder: 3. Mapa
+
+		measure 'Mapa latitude' = AVERAGE('Município'[Latitude])
+			formatString: 0.00
+			displayFolder: 3. Mapa
+
+		measure 'Cor obras' = VAR v = [Obras por mil domicílios] RETURN SWITCH( TRUE(), v < 20, "#4F452F", v < 35, "#7D6430", v < 50, "#B08A34", v < 80, "#E0B23C", "#FFE39A" )
+			displayFolder: 3. Mapa
+
+		measure 'Cor apartamentos' = VAR v = [% apartamentos] RETURN SWITCH( TRUE(), v < 0.01, "#4F452F", v < 0.05, "#7D6430", v < 0.15, "#B08A34", v < 0.3, "#E0B23C", "#FFE39A" )
+			displayFolder: 3. Mapa
+
+		measure 'Cor sem número' = VAR v = [% sem número] RETURN SWITCH( TRUE(), v < 0.05, "#4F452F", v < 0.15, "#7D6430", v < 0.35, "#B08A34", v < 0.65, "#E0B23C", "#FFE39A" )
+			displayFolder: 3. Mapa
+
+		measure 'Dez maiores: obras' = VAR cidades = FILTER(ALLSELECTED('Município'[Município (UF)]), [População] >= 100000) VAR posicao = RANKX(cidades, [Obras por mil domicílios], , DESC, Dense) RETURN IF([População] >= 100000 && posicao <= 10, [Obras por mil domicílios])
+			formatString: #,0.0
+			displayFolder: 4. Títulos e listas
+
+		measure 'Título obras' = VAR lider = TOPN(1, ALLSELECTED('Município'[Estado]), [Obras por mil domicílios], DESC) VAR nome = MAXX(lider, 'Município'[Estado]) VAR valor = MAXX(lider, [Obras por mil domicílios]) VAR texto = FORMAT(valor, "#,0.0", "pt-BR") & " obras por mil domicílios" RETURN IF( COUNTROWS(ALLSELECTED('Município'[Estado])) = 1, nome & " tinha " & texto, nome & " liderava, com " & texto )
+			displayFolder: 4. Títulos e listas
+
+		measure 'Dez maiores: apartamentos' = VAR cidades = FILTER(ALLSELECTED('Município'[Município (UF)]), [População] >= 100000) VAR posicao = RANKX(cidades, [% apartamentos], , DESC, Dense) RETURN IF([População] >= 100000 && posicao <= 10, [% apartamentos])
+			formatString: 0.0%
+			displayFolder: 4. Títulos e listas
+
+		measure 'Título apartamentos' = VAR lider = TOPN(1, ALLSELECTED('Município'[Estado]), [% apartamentos], DESC) VAR nome = MAXX(lider, 'Município'[Estado]) VAR valor = MAXX(lider, [% apartamentos]) VAR texto = FORMAT(valor, "0.0%", "pt-BR") & " dos domicílios em apartamento" RETURN IF( COUNTROWS(ALLSELECTED('Município'[Estado])) = 1, nome & " tinha " & texto, nome & " liderava, com " & texto )
+			displayFolder: 4. Títulos e listas
+
+		measure 'Dez maiores: sem número' = VAR cidades = FILTER(ALLSELECTED('Município'[Município (UF)]), [População] >= 100000) VAR posicao = RANKX(cidades, [% sem número], , DESC, Dense) RETURN IF([População] >= 100000 && posicao <= 10, [% sem número])
+			formatString: 0.0%
+			displayFolder: 4. Títulos e listas
+
+		measure 'Título sem número' = VAR lider = TOPN(1, ALLSELECTED('Município'[Estado]), [% sem número], DESC) VAR nome = MAXX(lider, 'Município'[Estado]) VAR valor = MAXX(lider, [% sem número]) VAR texto = FORMAT(valor, "0.0%", "pt-BR") & " dos endereços sem número" RETURN IF( COUNTROWS(ALLSELECTED('Município'[Estado])) = 1, nome & " tinha " & texto, nome & " liderava, com " & texto )
+			displayFolder: 4. Títulos e listas
