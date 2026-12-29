@@ -243,6 +243,10 @@ html:not(.js) .geo-ex { display: none; }
 .lab-card p { color: var(--muted); }
 .lab-card p strong { color: var(--ink); font-weight: 500; }
 .lab-card .p-actions { margin-top: 1.5rem; }
+.pbi { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.pbi summary { cursor: pointer; font-weight: 500; min-height: 2rem; }
+.pbi div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin-top: 1rem; }
+.pbi img { width: 100%; height: auto; border-radius: .5rem; border: 1px solid var(--line); }
 @media (max-width: 56em) { .lab-card { grid-template-columns: 1fr; gap: 1.5rem; } }
 .lab-live { border-radius: var(--radius); background: var(--bg-2); border: 1px solid var(--line); padding: 1.25rem; display: grid; gap: .9rem; align-content: start; }
 .lab-live .row { display: grid; grid-template-columns: 2.75rem minmax(4rem, 1fr) auto; gap: .6rem; align-items: center; font-size: .85rem; }
