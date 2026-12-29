@@ -14,8 +14,9 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 | `assets/js/site.js` | Tema (sistema / claro / escuro), menu mobile, holofote no hover e revelação ao rolar |
 | `assets/js/geo-playground.js` | Playground que roda o `demo/nexo/js/geo_core.js` sobre a cidade fictícia de `assets/js/geo-town.js` |
 | `demo/nexo/` | **NEXO**: demo navegável de um sistema de gestão de operações de campo (100% no navegador, dados cifrados, PDFs, mapas KML). Dados fictícios. |
-| `demo/locadora/` | **Locadora**: front-end do projeto Java com a API Spring simulada no navegador, incluindo o teste de concorrência. |
-| `codigo/locadora-api/` | Código-fonte da API (Java 17, Spring Boot 3, JPA, PostgreSQL, testes com JUnit 5 + H2). |
+| `demo/locadora/` | Primeira versão das telas da **Locadora**, com a API simulada no navegador e o teste de concorrência. A versão atual tem [repositório próprio](https://github.com/LucasRikelmi/locadora) e está em [locadora.lucasrikelmi.dev](https://locadora.lucasrikelmi.dev). |
+| `lab/cnefe/` | **Brasil aceso**: mapa interativo do CNEFE 2022 nos 5.570 municípios. Os CSV de `dados/` são a base agregada (fonte: IBGE). |
+| `codigo/locadora-api/` | Primeira versão da API (Java 17, Spring Boot 3, JPA, PostgreSQL, testes com JUnit 5 + H2). |
 | `lab/cpu/` | **Simulador RV32**: CPU, cache L1, barramento, DMA e interrupções ciclo a ciclo. Núcleo em `js/core/` (sem DOM), interface em `js/ui/`. |
 
 ## Rodar localmente

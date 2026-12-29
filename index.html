@@ -263,35 +263,33 @@
         <div class="p-num" aria-hidden="true">03</div>
         <div>
           <h3 id="p-loc">Locadora: gestão de frota de ponta a ponta</h3>
-          <p class="lede">Sistema completo para locadoras de veículos: cadastro da frota, clientes, contratos, devolução com registro de avarias e pagamento, num fluxo só. Backend em <strong>Java 17 + Spring Boot 3</strong> com <strong>PostgreSQL</strong>, pronto para conectar a um app ou site, e painel web próprio.</p>
+          <p class="lede">Sistema completo para locadoras de veículos: cadastro da frota, clientes, contratos, devolução com registro de avarias e pagamento, num fluxo só. API em <strong>Java 17 + Spring Boot 3</strong> com <strong>PostgreSQL</strong>, telas em <strong>React + TypeScript</strong>, publicada em Docker na <strong>Azure</strong>.</p>
           <ul class="tags">
-            <li class="tag">Java 17</li><li class="tag">Spring Boot 3.4</li><li class="tag">Spring Data JPA</li><li class="tag">PostgreSQL</li><li class="tag">REST</li><li class="tag">JUnit 5 · H2</li>
+            <li class="tag">Java 17 · Spring Boot 3</li><li class="tag">Spring Security · JWT</li><li class="tag">React 19 · TypeScript</li><li class="tag">PostgreSQL 16 · Flyway</li><li class="tag">Docker · Azure</li><li class="tag">Testcontainers · Playwright</li>
           </ul>
         </div>
-        <span class="mono">Projeto acadêmico</span>
+        <span class="mono">No ar</span>
       </div>
 
       <div class="gallery" data-gallery>
-        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span class="url">locadora / dashboard</span></div>
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span class="url">locadora.lucasrikelmi.dev / hoje</span></div>
         <div class="shots">
-          <img class="on" id="lc-0" src="assets/img/loc-index.webp" width="1600" height="1000" alt="Dashboard da Locadora com frota e receita" loading="lazy" data-url="locadora / dashboard">
-          <img id="lc-1" data-src="assets/img/loc-locacao.webp" width="1600" height="1000" alt="Fluxo de nova locação e devolução" loading="lazy" data-url="locadora / locacao" aria-hidden="true">
-          <img id="lc-2" data-src="assets/img/loc-frota.webp" width="1600" height="1000" alt="Cadastro de marcas, modelos e categorias" loading="lazy" data-url="locadora / frota" aria-hidden="true">
-          <img id="lc-3" data-src="assets/img/loc-contrato.webp" width="1600" height="1000" alt="Lista de contratos" loading="lazy" data-url="locadora / contratos" aria-hidden="true">
+          <img class="on" id="lc-0" src="assets/img/locadora-hoje.webp" width="1360" height="850" alt="Tela inicial da Locadora: cada contrato é uma pista de estrada com o carro avançando até a devolução, e o pátio com os carros livres" loading="lazy" data-url="locadora.lucasrikelmi.dev / hoje">
+          <img id="lc-1" data-src="assets/img/locadora-frota.webp" width="1360" height="850" alt="Frota da Locadora por categoria, com placa, preço por dia e situação de cada carro" loading="lazy" data-url="locadora.lucasrikelmi.dev / frota" aria-hidden="true">
+          <img id="lc-2" data-src="assets/img/locadora-entrar.webp" width="1360" height="850" alt="Tela de entrada da Locadora, com faróis numa estrada à noite" loading="lazy" data-url="locadora.lucasrikelmi.dev / entrar" aria-hidden="true">
         </div>
       </div>
       <div class="tabs" role="tablist" aria-label="Telas da Locadora">
-        <button role="tab" aria-selected="true" aria-controls="lc-0">Dashboard</button>
-        <button role="tab" aria-selected="false" aria-controls="lc-1" tabindex="-1">Locação</button>
-        <button role="tab" aria-selected="false" aria-controls="lc-2" tabindex="-1">Frota</button>
-        <button role="tab" aria-selected="false" aria-controls="lc-3" tabindex="-1">Contratos</button>
+        <button role="tab" aria-selected="true" aria-controls="lc-0">Hoje</button>
+        <button role="tab" aria-selected="false" aria-controls="lc-1" tabindex="-1">Frota</button>
+        <button role="tab" aria-selected="false" aria-controls="lc-2" tabindex="-1">Entrada</button>
       </div>
 
       <div class="metrics">
         <div class="metric metric-destaque"><b>8 → 1</b><span>pedidos simultâneos pelo mesmo carro viram um único contrato</span></div>
         <div class="metric"><b>13</b><span>entidades cobrindo frota, clientes, contratos, avarias e pagamentos</span></div>
-        <div class="metric"><b>8</b><span>módulos de API REST prontos para integrar com app ou site</span></div>
-        <div class="metric"><b>5</b><span>testes automáticos que validam as regras a cada alteração</span></div>
+        <div class="metric"><b>9</b><span>módulos de API REST, com token exigido em toda rota de negócio</span></div>
+        <div class="metric"><b>3</b><span>perfis de acesso, conferidos na API a cada requisição</span></div>
       </div>
 
       <div class="arch">
@@ -323,11 +321,11 @@ veiculo.setStatus(StatusVeiculo.<span class="a">ALUGADO</span>);</pre>
       </div>
 
       <div class="p-actions">
-        <a class="btn primary" href="demo/locadora/login.html">Abrir demo da Locadora <span class="arr" aria-hidden="true">→</span></a>
-        <a class="btn" href="demo/locadora/locacao.html">Ver o teste de concorrência</a>
-        <a class="btn" href="https://github.com/LucasRikelmi/lucasrikelmi.dev/tree/main/codigo/locadora-api" target="_blank" rel="noopener">Código no GitHub</a>
+        <a class="btn primary" href="https://locadora.lucasrikelmi.dev" target="_blank" rel="noopener">Abrir a Locadora <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn" href="https://github.com/LucasRikelmi/locadora" target="_blank" rel="noopener">Código no GitHub</a>
+        <a class="btn" href="demo/locadora/locacao.html">Simular a disputa pelo carro</a>
       </div>
-      <p class="note">Na demo, as chamadas para <code>localhost:8080</code> são atendidas por uma API simulada no navegador que reproduz as regras do backend Java. Na tela de Locações há um painel que dispara 5 pedidos simultâneos para o mesmo carro, com e sem a trava. Login pré-preenchido: <code>demo</code> / <code>demo123</code>.</p>
+      <p class="note">Entre com <code>operador</code> ou <code>gestor</code>, senha <code>locadora-demo</code>. Os dados são fictícios e voltam ao original toda madrugada. A simulação da disputa é da primeira versão: roda no navegador e dispara 5 pedidos pelo mesmo carro, com e sem a trava.</p>
     </article>
   </div>
 </section>
@@ -401,6 +399,22 @@ veiculo.setStatus(StatusVeiculo.<span class="a">ALUGADO</span>);</pre>
         <div class="timeline" id="lab-tl"></div>
       </div>
     </article>
+    <article class="lab-card spot reveal" id="brasil" style="margin-top:1.5rem">
+      <div>
+        <span class="mono">Dados públicos · Censo 2022</span>
+        <h3>Brasil aceso: o CNEFE por município</h3>
+        <p>Mapa interativo dos <strong>5.570 municípios</strong>: onde havia mais obras, apartamentos, escolas, unidades de saúde e endereços sem número. São 111 milhões de registros agregados com <strong>Python e DuckDB</strong>, e o total de 106.814.877 endereços é igual ao do IBGE. Página em JavaScript puro, com canvas.</p>
+        <div class="p-actions">
+          <a class="btn primary" href="lab/cnefe/">Abrir o mapa <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn" href="https://github.com/LucasRikelmi/lucasrikelmi.dev/tree/main/lab/cnefe" target="_blank" rel="noopener">Código e dados</a>
+        </div>
+        <p class="note">Fonte: IBGE, CNEFE e Censo Demográfico 2022.</p>
+      </div>
+      <a class="shot-link" href="lab/cnefe/" aria-label="Abrir o mapa Brasil aceso" style="align-self:center;border:1px solid var(--line);border-radius:.75rem;overflow:hidden">
+        <img class="shot-claro" src="assets/img/cnefe-claro.webp" width="1360" height="930" loading="lazy" decoding="async" style="height:auto" alt="Mapa do Brasil feito de pontos de luz, um por município, com a lista de estados ao lado">
+        <img class="shot-escuro" src="assets/img/cnefe-escuro.webp" width="1360" height="930" loading="lazy" decoding="async" style="height:auto" alt="Mapa do Brasil feito de pontos de luz, um por município, com a lista de estados ao lado">
+      </a>
+    </article>
   </div>
 </section>
 
@@ -411,10 +425,10 @@ veiculo.setStatus(StatusVeiculo.<span class="a">ALUGADO</span>);</pre>
       <span class="mono">stack · o que uso nos projetos acima</span>
     </div>
     <div class="stack reveal">
-      <div><h3>Front-end</h3><ul><li>JavaScript (ES2022)</li><li>HTML semântico · CSS</li><li>Chart.js · jsPDF · JSZip</li><li>Web Crypto API</li></ul></div>
-      <div><h3>Back-end</h3><ul><li>Java 17</li><li>Spring Boot · Spring Web</li><li>Spring Data JPA · Hibernate</li><li>Python (scripts e ETL)</li></ul></div>
-      <div><h3>Dados</h3><ul><li>PostgreSQL</li><li>IndexedDB · localStorage</li><li>CSV / ETL em streaming</li><li>KML · GeoJSON</li></ul></div>
-      <div><h3>Prática</h3><ul><li>Git e GitHub</li><li>Testes automatizados (JUnit, node:test)</li><li>Documentação técnica</li><li>Segurança e privacidade (LGPD)</li></ul></div>
+      <div><h3>Front-end</h3><ul><li>JavaScript (ES2022) · TypeScript</li><li>React · Vite · Tailwind</li><li>HTML semântico · CSS</li><li>Chart.js · jsPDF · JSZip</li><li>Web Crypto API</li></ul></div>
+      <div><h3>Back-end</h3><ul><li>Java 17</li><li>Spring Boot · Spring Security</li><li>Spring Data JPA · Hibernate</li><li>Python (scripts e ETL)</li></ul></div>
+      <div><h3>Dados</h3><ul><li>PostgreSQL · Flyway</li><li>DuckDB · Parquet</li><li>IndexedDB · localStorage</li><li>CSV / ETL em streaming</li><li>KML · GeoJSON</li></ul></div>
+      <div><h3>Prática</h3><ul><li>Git · GitHub Actions</li><li>Docker · Azure</li><li>Testes (JUnit, Testcontainers, Playwright, node:test)</li><li>Documentação técnica</li><li>Segurança e privacidade (LGPD)</li></ul></div>
     </div>
   </div>
 </section>
