@@ -85,18 +85,19 @@ h3 { font-size: clamp(2.9rem, min(5.6vw, 11.5svh), 5.75rem); }
 .final > .nota { font-size: .95rem !important; color: var(--tinta-2); }
 .falas b { display: block; font-weight: 800; font-stretch: 62%; font-size: clamp(2.6rem, min(4.7vw, 9.5svh), 5rem); line-height: .94; letter-spacing: -.01em; text-wrap: balance; }
 .falas span { display: block; margin-top: 1rem; font-size: 1.15rem; max-width: 27rem; }
-.anima .filme { height: 620svh; margin-top: calc(-1 * var(--barra)); }
+.anima .filme { height: 760svh; margin-top: calc(-1 * var(--barra)); }
 .anima .filme .palco { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .anima .abre, .anima .falas li, .anima .final { position: absolute; left: var(--margem); padding: 0; opacity: var(--o, 0); visibility: var(--vis, hidden); translate: 0 var(--dy, 0); }
 .anima .abre { top: calc(var(--barra) + 8svh); width: min(50vw, 52rem); }
 .anima .falas li { top: 50%; width: min(33vw, 32rem); transform: translateY(-50%); }
-.anima .falas li:first-child { top: calc(var(--barra) + 1.2svh); transform: none; width: auto; right: var(--margem); text-align: center; }
+.anima .falas .topo { top: calc(var(--barra) + 1.2svh); transform: none; width: auto; right: var(--margem); text-align: center; }
+.anima .abre p { max-width: min(30rem, 36vw); }
 .anima .final { top: 50%; transform: translateY(-50%); width: min(31vw, 32rem); }
 .anima .cena3d { display: block; position: absolute; inset: 0; perspective: 2400px; perspective-origin: 50% 50%; }
 /* Cada placa é um contexto 3D próprio, pintado na ordem do HTML: o navegador só ordena faces dentro dela. */
 .mundo, .pedidos { display: contents; }
 .placa { position: absolute; width: 1088px; height: 680px; left: calc(50% - 544px); top: calc(50% - 340px); transform-style: preserve-3d; background: var(--placa); color: var(--traco); border-radius: 10px; will-change: transform; }
-.api { z-index: 2; } .banco, .serv { z-index: 1; } .tela { z-index: 3; }
+.api, .motor { z-index: 2; } .banco, .serv, .mapa { z-index: 1; } .tela, .mcp { z-index: 3; } .conversa { z-index: 4; }
 .placa::before, .placa::after { content: ""; position: absolute; background: var(--traco); }
 .placa::before { left: 6px; right: 6px; bottom: 0; height: 20px; transform: translateZ(-1px) rotateX(90deg); transform-origin: 50% 100%; }
 .placa::after { top: 6px; bottom: 6px; left: 0; width: 20px; transform: translateZ(-1px) rotateY(90deg); transform-origin: 0 50%; }
@@ -127,6 +128,28 @@ h3 { font-size: clamp(2.9rem, min(5.6vw, 11.5svh), 5.75rem); }
 .etiquetas li::before { content: ""; position: absolute; left: 0; top: .72em; width: 2rem; height: 2px; background: currentColor; }
 .etiquetas b { display: block; font-size: 1.1rem; }
 
+/* Candeia: conversa, servidor MCP, motor e cadastro */
+.conversa { background: #0d1350; color: #fff; padding: 56px 64px; font: 500 42px/1.32 var(--sans); }
+.conversa mark { background: var(--luz); color: var(--na-luz); padding: 0 .22em; border-radius: 8px; }
+.eu { margin-left: auto; width: 640px; background: var(--meio); color: var(--traco); padding: 30px 36px; border-radius: 26px 26px 6px 26px; font-weight: 600; }
+.ia { margin-top: 40px; width: 850px; opacity: var(--resp, 0); }
+.conversa .campo { position: absolute; left: 64px; right: 64px; bottom: 44px; padding: 20px 30px; border: 3px solid #4753c4; border-radius: 40px; color: #aab3ff; font-size: 32px; line-height: 1.2; }
+.fer { width: 300px; height: 400px; top: 140px; left: 54px; } .fer:nth-child(2) { left: 394px; } .fer:nth-child(3) { left: 734px; }
+.fer b { font: 700 33px/1.25 var(--mono); text-align: center; }
+.esta { transform: translateZ(1px) scaleZ(calc(var(--ab, 1) * (1 + 1.1 * var(--usa, 0)))); } .esta b { background: color-mix(in srgb, var(--luz) calc(var(--usa, 0) * 100%), var(--meio)); }
+.pas { width: 230px; height: 300px; top: 190px; left: 40px; } .pas:nth-child(2) { left: 299px; } .pas:nth-child(3) { left: 558px; } .pas:nth-child(4) { left: 817px; }
+.pas b { font-size: 34px; background: color-mix(in srgb, var(--luz) calc(var(--l, 0) * 100%), var(--meio)); } .pas { transform: translateZ(1px) scaleZ(calc(var(--ab, 1) * (1 + .9 * var(--l, 0)))); }
+.mapa { background: #070b3d; overflow: visible; } .mapa canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
+.carta { position: absolute; left: 50%; top: 50%; width: 0; height: 0; will-change: transform; }
+.carta b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: var(--luz); color: var(--na-luz); border: 5px solid var(--traco); border-radius: 40px; padding: 12px 30px; font: 800 44px/1.1 var(--sans); font-stretch: 75%; }
+.anima .falas .caixa { top: auto; bottom: 6svh; transform: none; width: auto; max-width: 35rem; background: var(--fundo); padding: 1.6rem 1.9rem 1.8rem; border-radius: 10px; }
+
+/* Locadora: a mesma ideia, ao lado do texto */
+.locadora .palco { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 2vw; align-items: center; min-height: 100svh; padding-left: var(--margem); overflow: hidden; }
+.anima .locadora { height: 330svh; } .anima .locadora .palco { position: sticky; top: 0; height: 100svh; }
+.js .locadora .cena3d { display: block; position: relative; inset: auto; height: 100%; min-height: 34rem; perspective: 2400px; order: 0; overflow: visible; }
+html:not(.js) .locadora .palco { display: block; min-height: 0; padding-block: 5rem; }
+
 /* Brasil: os registros saem da planilha e viram mapa */
 .brasil .palco { position: relative; display: grid; align-items: center; padding: 5rem var(--margem); min-height: 100svh; }
 .brasil canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -142,15 +165,6 @@ h3 { font-size: clamp(2.9rem, min(5.6vw, 11.5svh), 5.75rem); }
 .quadro { min-width: 0; }
 .quadro svg { width: 100%; overflow: visible; }
 .quadro text { font-family: var(--sans); fill: var(--tinta); }
-.q-candeia .partes text { font-size: 58px; font-weight: 500; font-stretch: 75%; } .q-candeia .lidas text { font-size: 40px; font-weight: 800; font-stretch: 75%; fill: var(--luz); }
-.q-candeia .pt1 { transform: translateX(calc((1 - var(--a)) * 0px)); } .q-candeia .pt2 { transform: translateX(calc((1 - var(--a)) * -34px)); } .q-candeia .pt3 { transform: translateX(calc((1 - var(--a)) * -76px)); }
-.q-candeia .lidas { opacity: var(--b); transform: translateY(calc((1 - var(--b)) * -46px)); }
-.ruas path { stroke: var(--linha); stroke-width: 18; stroke-dasharray: 640; stroke-dashoffset: calc(640 * (1 - var(--c))); fill: none; }
-.rua8 { stroke: var(--tinta); stroke-width: 18; stroke-dasharray: 640; stroke-dashoffset: calc(640 * (1 - var(--d))); }
-.quadra { fill: var(--linha); opacity: var(--e); } .lotes path { stroke: var(--fundo); stroke-width: 3; opacity: var(--e); }
-.lote { fill: var(--luz); opacity: var(--f); }
-.raio { fill: var(--luz); fill-opacity: .16; stroke: var(--luz); stroke-width: 3; transform-box: fill-box; transform-origin: center; transform: scale(calc(1.15 - .87 * var(--f))); opacity: var(--e); vector-effect: non-scaling-stroke; }
-.pino { fill: var(--luz); stroke: var(--traco); stroke-width: 3; opacity: calc(var(--g) * 4); transform: translateY(calc((1 - var(--g)) * -260px)); }
 .q-sim canvas { width: 100%; aspect-ratio: 640 / 308; display: block; }
 .placar { display: flex; justify-content: space-between; margin-top: .8rem; font-weight: 600; } .placar span { width: 48%; } .placar b, .ciclo b { font-variant-numeric: tabular-nums; }
 .ciclo { font-weight: 800; font-stretch: 62%; font-size: clamp(3rem, 7vw, 6.5rem); line-height: 1; margin-top: .3rem; }
@@ -296,13 +310,17 @@ html:not(.js) .geo-ex { display: none; }
   .sobre, .proj { grid-template-columns: minmax(0, 1fr); }
   .proj { padding-block: 4.5rem; gap: 2.2rem; }
   .faixa { padding-block: 4.5rem; } .stack { padding-block: 4.5rem; } .esteira { padding-block: .9rem; } .contato { padding-top: 5rem; }
-  .anima .filme { height: 520svh; }
+  .anima .filme { height: 640svh; }
   .anima .abre { top: calc(var(--barra) + 1.2rem); width: auto; right: var(--margem); }
-  .anima .falas li, .anima .falas li:first-child { top: auto; bottom: 5svh; right: var(--margem); width: auto; transform: none; text-align: left; min-height: 9.5rem; }
+  .anima .falas li, .anima .falas .topo { top: auto; bottom: 5svh; right: var(--margem); width: auto; transform: none; text-align: left; min-height: 9.5rem; }
   .anima .falas span { font-size: 1.05rem; margin-top: .6rem; }
+  .anima .abre p { max-width: 30rem; }
   h1 { font-size: min(16.5vw, 5.4rem); }
   .anima .final { top: auto; bottom: 1.2rem; right: var(--margem); width: auto; transform: none; }
   .anima .final h2 { font-size: 2.6rem; } .final > p:not(.nome) { font-size: 1rem; margin-top: .7rem; } .final .acoes { margin-top: .7rem; gap: .2rem 1.1rem; }
+  .locadora .palco, .anima .locadora .palco { display: flex; flex-direction: column-reverse; align-items: stretch; position: relative; height: auto; min-height: 0; padding: 0 var(--margem) 4rem; } .anima .locadora { height: auto; }
+  .js .locadora .cena3d { height: 104vw; max-height: 74svh; min-height: 0; margin-inline: calc(-1 * var(--margem)); }
+  .anima .falas .caixa { padding: 1.1rem 1.2rem 1.3rem; bottom: 3svh; min-height: 0; right: var(--margem); }
   .etiquetas { font-size: .76rem; } .etiquetas li { width: 7rem; line-height: 1.2; } .etiquetas li { padding-left: 1.2rem; } .etiquetas li::before { width: .9rem; } .etiquetas b { font-size: .92rem; }
   .placar { font-size: .85rem; }
   .brasil .palco, .anima .brasil .palco { display: block; position: relative; height: auto; min-height: 0; padding-block: 1.5rem 4rem; } .anima .brasil { height: auto; }

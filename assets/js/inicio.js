@@ -1,16 +1,18 @@
 // Página inicial: liga cada cena à rolagem. Sem JavaScript ou com menos movimento, tudo aparece no estado final.
 import { anima, cena, presa, passagem, redesenhar } from "./rolagem.js";
-import { filme } from "./filme.js";
+import { candeia } from "./candeia.js";
+import { locadora } from "./locadora.js";
 import { brasil, corrida, cofre, etapas } from "./cenas.js";
 import { esteiras } from "./esteiras.js";
 import { simbolo } from "./simbolos.js";
 
 const $ = (s) => document.querySelector(s);
 
-const f = $(".filme"); cena(f, presa(f), filme(f));
+const f = $(".filme"); cena(f, presa(f), candeia(f));
+const lo = $(".locadora"), presoLo = presa(lo), passaLo = passagem(lo.querySelector(".cena3d"), 0.25, 1.2);
+cena(lo, () => (innerWidth > 960 ? presoLo() : passaLo()), locadora(lo));
 const br = $("#brasil"), presoBr = presa(br), passaBr = passagem(br.querySelector("canvas"), 0.2, 0.9);
 cena(br, () => (innerWidth > 960 ? presoBr() : passaBr()), brasil(br));
-const qc = $(".q-candeia"); cena(qc, passagem(qc, 0.25, 0.85), etapas(qc, [["a", 0, 0.18], ["b", 0.14, 0.32], ["c", 0.26, 0.5], ["d", 0.42, 0.6], ["e", 0.54, 0.68], ["f", 0.64, 0.86], ["g", 0.8, 1]]));
 const medida = { cpu: 2760, dma: 242 };
 const qs = $(".q-sim"); cena(qs, passagem(qs, 0.25, 0.86), corrida(qs, medida));
 const qn = $(".q-nexo"); cena(qn, passagem(qn, 0.25, 0.9), cofre(qn));
@@ -18,11 +20,11 @@ const qb = $(".q-ben"); cena(qb, passagem(qb, 0.25, 0.74), etapas(qb, [["a", 0, 
 document.querySelectorAll(".usa li").forEach((li) => li.insertAdjacentHTML("afterbegin", simbolo(li.dataset.i)));
 esteiras($(".stack"), matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-// O endereço #p-loc cai no fim do filme, onde está o texto da Locadora.
-function irLoc() { scrollTo({ top: f.offsetTop + f.offsetHeight - innerHeight, behavior: "instant" }); }
+// O endereço #p-candeia cai no fim do filme, onde está o texto do projeto.
+function irCandeia() { scrollTo({ top: f.offsetTop + f.offsetHeight - innerHeight, behavior: "instant" }); }
 {
-  document.addEventListener("click", (e) => { if (anima() && e.target.closest('a[href="#p-loc"]')) { e.preventDefault(); irLoc(); } });
-  if (anima() && location.hash === "#p-loc") requestAnimationFrame(irLoc);
+  document.addEventListener("click", (e) => { if (anima() && e.target.closest('a[href="#p-candeia"]')) { e.preventDefault(); irCandeia(); } });
+  if (anima() && location.hash === "#p-candeia") requestAnimationFrame(irCandeia);
 }
 
 // Ciclos medidos no navegador com o núcleo do simulador

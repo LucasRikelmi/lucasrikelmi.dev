@@ -13,7 +13,10 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 | `assets/css/inicio.css` | Folha única da página inicial e do 404: cores (claro/escuro), tipografia e cenas |
 | `assets/js/inicio.js` | Liga cada cena à rolagem, abre as telas e mede o DMA no navegador |
 | `assets/js/rolagem.js` | O laço de animação da página e as funções de progresso |
-| `assets/js/filme.js` | Filme da Locadora: câmera, placas e os oito pedidos |
+| `assets/js/candeia.js`, `mapa.js` | Filme da abertura: a pergunta desce da conversa ao mapa e volta com o raio de erro |
+| `assets/js/locadora.js` | Os oito pedidos que disputam um carro |
+| `assets/js/palco.js` | Câmera 3D e peças comuns das duas cenas |
+| `assets/dados/goiania.bin` | Amostra de 33 mil pontos do CNEFE 2022 em Goiânia (fonte: IBGE), usada pelo filme |
 | `assets/js/cenas.js` | Animações dos outros projetos |
 | `assets/js/esteiras.js`, `simbolos.js` | Faixas da stack e os símbolos |
 | `assets/js/site.js` | Tema (sistema / claro / escuro) e menu mobile |
