@@ -13,15 +13,15 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://lucasrikelmi.dev/">
 <meta property="og:title" content="Lucas Rikelmi | Desenvolvedor">
-<meta property="og:description" content="Cada projeto aqui tem endereço: Candeia, geocodificador open source; Locadora, em Java e React; um simulador de CPU; e o NEXO, gestão de campo no navegador.">
+<meta property="og:description" content="Cada projeto aqui tem endereço: Candeia, geocodificador open source; Locadora, em Java e React; um simulador de CPU; o NEXO, gestão de campo; e um mapa do Censo por município.">
 <meta property="og:image" content="https://lucasrikelmi.dev/assets/img/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mapa de uma cidade com quatro quadras coloridas e a frase: Cada projeto aqui tem endereço.">
+<meta property="og:image:alt" content="Mapa de uma cidade com cinco quadras coloridas e a frase: Cada projeto aqui tem endereço.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Lucas Rikelmi | Desenvolvedor">
-<meta name="twitter:description" content="Cada projeto aqui tem endereço: Candeia, geocodificador open source; Locadora, em Java e React; um simulador de CPU; e o NEXO, gestão de campo no navegador.">
+<meta name="twitter:description" content="Cada projeto aqui tem endereço: Candeia, geocodificador open source; Locadora, em Java e React; um simulador de CPU; o NEXO, gestão de campo; e um mapa do Censo por município.">
 <meta name="twitter:image" content="https://lucasrikelmi.dev/assets/img/og.png">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" data-default="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1f1c" data-default="#0e1f1c">
@@ -78,7 +78,7 @@
 <main>
 <div id="percurso">
   <div id="cena">
-  <div id="palco" role="img" aria-label="Mapa de uma cidade redonda, vista de cima. Quatro quadras coloridas são os projetos: Candeia, Locadora, Simulador e NEXO.">
+  <div id="palco" role="img" aria-label="Mapa de uma cidade redonda, vista de cima. Cinco quadras coloridas são os projetos: Candeia, Locadora, Simulador, NEXO e Brasil aceso.">
     <canvas id="mapa-base"></canvas>
     <canvas id="mapa-vivo"></canvas>
   </div>
@@ -88,6 +88,7 @@
     <a href="#locadora" style="--c:var(--locadora)"><i></i><span>Locadora</span></a>
     <a href="#simulador" style="--c:var(--simulador)"><i></i><span>Simulador</span></a>
     <a href="#nexo" style="--c:var(--nexo)"><i></i><span>NEXO</span></a>
+    <a href="#brasil" style="--c:var(--brasil)"><i></i><span>Brasil aceso</span></a>
     <a href="#ruas"><i></i><span>Ruas</span></a>
   </nav>
   </div>
@@ -250,20 +251,39 @@ veiculo.setStatus(StatusVeiculo.<span class="a">ALUGADO</span>);</pre>
     <p class="nota">A demonstração usa um cenário fictício de fornecedores: empresas, pessoas e endereços são inventados. A criptografia continua ativa; só o diálogo de senha é pulado.</p>
   </article>
 
+  <article class="painel" id="brasil" tabindex="-1" style="--c:var(--brasil);--ct:#ffe39a" aria-labelledby="t-brasil">
+    <header class="placa"><h2 id="t-brasil">Brasil aceso</h2><a href="lab/cnefe/">lucasrikelmi.dev/lab/cnefe</a></header>
+    <p class="chamada">Onde se construía e onde faltava número na porta, em cada município do país.</p>
+    <p>Cada luz do mapa é um dos 5.570 municípios do Censo 2022. Dá para trocar a pergunta entre obras, apartamentos, escolas, saúde e endereços sem número, abrir um estado e achar a sua cidade.</p>
+    <a class="tela" href="lab/cnefe/">
+      <img class="so-claro" src="assets/img/cnefe-claro.webp" width="1360" height="930" loading="lazy" decoding="async" alt="Mapa do Brasil feito de pontos de luz, um por município, com a lista de estados ao lado. Título: A Bahia era onde mais se construía">
+      <img class="so-escuro" src="assets/img/cnefe-escuro.webp" width="1360" height="930" loading="lazy" decoding="async" alt="Mapa do Brasil feito de pontos de luz, um por município, com a lista de estados ao lado. Título: A Bahia era onde mais se construía">
+    </a>
+    <dl class="fatos">
+      <div><dt>111 milhões</dt><dd>de registros agregados com Python e DuckDB. O total de 106.814.877 endereços é igual ao do IBGE.</dd></div>
+      <div><dt>67,9</dt><dd>obras por mil domicílios na Bahia, a maior taxa do país. A média nacional era 39,1.</dd></div>
+    </dl>
+    <div class="acoes">
+      <a class="botao" href="lab/cnefe/">Abrir o mapa</a>
+      <a href="https://github.com/LucasRikelmi/lucasrikelmi.dev/tree/main/lab/cnefe" target="_blank" rel="noopener">Código e dados</a>
+    </div>
+    <p class="nota">Página em JavaScript puro, desenhada em canvas. Fonte: IBGE, CNEFE e Censo Demográfico 2022. É um retrato de 2022, sem tendência.</p>
+  </article>
+
   <section class="painel" id="ruas" tabindex="-1" style="--c:var(--tinta);--ct:var(--chao)" aria-labelledby="t-ruas">
     <header class="placa"><h2 id="t-ruas">Índice de ruas</h2></header>
     <p class="chamada">Onde cada tecnologia aparece de verdade.</p>
     <ul class="indice">
       <li data-em="locadora"><b>Java e Spring Boot</b><span><a href="#locadora">Locadora</a></span></li>
       <li data-em="locadora"><b>React e TypeScript</b><span><a href="#locadora">Locadora</a></span></li>
-      <li data-em="candeia simulador nexo"><b>JavaScript sem framework</b><span><a href="#candeia">Candeia</a>, <a href="#simulador">Simulador</a>, <a href="#nexo">NEXO</a></span></li>
+      <li data-em="candeia simulador nexo brasil"><b>JavaScript sem framework</b><span><a href="#candeia">Candeia</a>, <a href="#simulador">Simulador</a>, <a href="#nexo">NEXO</a>, <a href="#brasil">Brasil aceso</a></span></li>
       <li data-em="locadora"><b>PostgreSQL e Flyway</b><span><a href="#locadora">Locadora</a></span></li>
       <li data-em="locadora"><b>Docker e Azure</b><span><a href="#locadora">Locadora</a></span></li>
       <li data-em="candeia locadora simulador"><b>Testes automáticos e CI</b><span><a href="#candeia">Candeia</a>, <a href="#locadora">Locadora</a>, <a href="#simulador">Simulador</a></span></li>
-      <li data-em="candeia nexo"><b>Endereços e mapas</b><span><a href="#candeia">Candeia</a>, <a href="#nexo">NEXO</a></span></li>
+      <li data-em="candeia nexo brasil"><b>Endereços e mapas</b><span><a href="#candeia">Candeia</a>, <a href="#nexo">NEXO</a>, <a href="#brasil">Brasil aceso</a></span></li>
+      <li data-em="brasil"><b>Python e DuckDB</b><span><a href="#brasil">Brasil aceso</a></span></li>
       <li data-em="locadora nexo"><b>Segurança e criptografia</b><span><a href="#locadora">Locadora</a>, <a href="#nexo">NEXO</a></span></li>
     </ul>
-    <p class="nota">Também uso Python em scripts e tratamento de dados.</p>
   </section>
   </div>
 </div>

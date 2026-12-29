@@ -1,6 +1,8 @@
 // Mapa da cidade: a rolagem da página move a câmera de quadra em quadra.
 // Duas telas sobrepostas: #mapa-base só é redesenhada quando a câmera se move;
 // #mapa-vivo (carros e cenas) é leve e roda enquanto o mapa está visível.
+import { PONTOS } from "./brasil.js";
+
 const palco = document.getElementById("palco");
 const base = document.getElementById("mapa-base");
 const vivo = document.getElementById("mapa-vivo");
@@ -20,6 +22,7 @@ const PROJETOS = [
   { id: "locadora", nome: "Locadora", quadra: "2-1", ang: 393.75, cor: "#d42b21", texto: "#fff", cena: cenaLocadora },
   { id: "simulador", nome: "Simulador", quadra: "2-5", ang: 483.75, cor: "#1f63d6", texto: "#fff", cena: cenaSimulador },
   { id: "nexo", nome: "NEXO", quadra: "3-9", ang: 573.75, cor: "#b0368c", texto: "#fff", cena: cenaNexo },
+  { id: "brasil", nome: "Brasil", quadra: "2-10", ang: 596.25, cor: "#0c1c33", texto: "#ffe39a", borda: "#b08a34", cena: cenaBrasil },
 ];
 const AVENIDAS = [[0, "Avenida Java", 128], [4, "Avenida TypeScript", 70], [12, "Avenida CNEFE", 72]];
 
@@ -112,7 +115,7 @@ function medir() {
       : { x: (direita + W) / 2 / W, y: .5, z: Math.min(((W - direita) * .86) / larg, (H * .66) / alt) };
     paradas.push({ ang: p.ang, r: p.q.rm, rot: -(p.ang - 270), ...foco });
   });
-  paradas.push({ ang: 585, r: 0, rot: -360, x: cel ? .5 : (direita + W) / 2 / W, y: cel ? .3 : .53, z: cel ? W / 760 : Math.max((W - direita) / 860, .7) });
+  paradas.push({ ang: 607.5, r: 0, rot: -360, x: cel ? .5 : (direita + W) / 2 / W, y: cel ? .3 : .53, z: cel ? W / 760 : Math.max((W - direita) / 860, .7) });
   marcos = [...artigos, ruas].map((a) => {
     const b = a.getBoundingClientRect();
     return { entra: b.top + scrollY - H * .62, sai: b.bottom + scrollY - H * .38, topo: b.top + scrollY };
@@ -190,6 +193,7 @@ function desenharBase(c) {
     if (q.projeto) {
       if (destaque && !destaque.has(q.projeto.id)) { g.fillStyle = cores.lote; g.fill(q.contorno); g.globalAlpha *= .3; }
       g.fillStyle = q.projeto.cor; g.fill(q.contorno);
+      if (q.projeto.borda) { g.strokeStyle = q.projeto.borda; g.stroke(q.contorno); }
     } else if (q.parque) { g.fillStyle = cores.parque; g.fill(q.contorno); }
     else { g.fillStyle = cores.lote; g.fill(q.lotes); g.strokeStyle = cores.linha; g.stroke(q.lotes); }
   }
@@ -299,6 +303,19 @@ function cenaNexo(g, t) {
   g.strokeStyle = "#fff"; g.lineWidth = 1.6; g.lineJoin = "round"; g.lineCap = "round"; linha(g, pts);
   casas.forEach(([x, y], i) => { if (i >= visitas) return; g.fillStyle = "#fff"; g.fillRect(x - 8, y - 8, 16, 16); g.strokeStyle = "#b0368c"; g.lineWidth = 2; linha(g, [[x - 4, y], [x - 1, y + 3.4], [x + 4.4, y - 3.6]]); });
   const [px, py] = pts[pts.length - 1]; g.fillStyle = "#ffcb05"; g.beginPath(); g.arc(px, py, 3, 0, TAU); g.fill();
+}
+
+const RAMPA = ["#4f452f", "#7d6430", "#b08a34", "#e0b23c", "#ffe39a"];
+function cenaBrasil(g, t) {
+  // alterna entre duas perguntas do painel: obras e endereços sem número
+  const ciclo = 5, n = Math.floor(t / ciclo), u = suave(((t % ciclo) / ciclo - .7) / .3), lado = 68, opaco = g.globalAlpha;
+  for (const p of PONTOS) {
+    const x = (p.x - .5) * lado, y = (p.y - .5) * lado, r = .32 + p.t * .13;
+    for (const [q, a] of [[n % 2, 1], [(n + 1) % 2, u]]) {
+      if (!a) continue;
+      g.globalAlpha = opaco * a; g.fillStyle = RAMPA[p.faixas[q]]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+  }
 }
 
 function desenharVivo(c, t) {
@@ -422,7 +439,7 @@ addEventListener("resize", medir);
 document.addEventListener("themechange", () => { lerCores(); sujo = true; acorda(); });
 lerCores(); medir();
 // Endereços da página antiga continuam valendo (as demos e o simulador apontam para eles).
-const antigos = { projetos: 1, "p-candeia": 1, "p-loc": 2, laboratorio: 3, "p-nexo": 4, stack: 5 };
+const antigos = { projetos: 1, "p-candeia": 1, "p-loc": 2, laboratorio: 3, "p-nexo": 4, stack: 6 };
 const chegada = antigos[location.hash.slice(1)];
 if (chegada) { scrollTo({ top: altoDe(chegada), behavior: "instant" }); rolar(); }
 s = alvo;

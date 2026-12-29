@@ -16,6 +16,7 @@
   --parede: #a9bfb8;
   --borda: #7b938c;
   --nexo: #b0368c;
+  --brasil: #0c1c33;
   --simulador: #1f63d6;
   --locadora: #d42b21;
   --candeia: #ffcb05;
@@ -189,6 +190,7 @@ summary:hover { text-decoration: underline; }
 #rota a:hover { text-decoration: underline; }
 #rota a[aria-current] { background: var(--tinta); color: var(--chao); }
 #rota a[aria-current]:is(:first-child, :last-child) i { background: var(--chao); }
+#rota a[href="#brasil"] i { box-shadow: inset 0 0 0 2px #b08a34; }
 
 /* ── Faixas depois do mapa ── */
 .faixa { position: relative; background: var(--chao); border-top: 1px solid var(--linha); padding: clamp(4rem, 9vw, 7.5rem) var(--margem); }
@@ -206,7 +208,7 @@ summary:hover { text-decoration: underline; }
 .email { display: block; margin-top: 2rem; font-size: clamp(1.45rem, 5vw, 3.6rem); font-weight: 750; font-stretch: 88%; letter-spacing: -.02em; }
 .rodape { padding: 1.5rem var(--margem); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; font-size: .95rem; }
 
-@media (max-width: 80em) {
+@media (max-width: 100em) {
   #rota a:not([aria-current]) span { font-size: 0; }
   #rota a:not([aria-current]) { gap: 0; }
 }

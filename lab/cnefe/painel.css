@@ -1,0 +1,91 @@
+/* Brasil aceso. Cores e regras do estilo "Estrada à noite", com outra cena: o país visto de cima. */
+@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 80% 118%; font-display: swap; src: url("../../assets/fonts/archivo-latin.woff2") format("woff2"); }
+:root {
+  color-scheme: dark;
+  --fundo: #0c1524; --painel: #121e32; --interno: #1a2942; --texto: #e9f0fa; --texto2: #9db0cb; --borda: #22334f;
+  --sel: #17355c; --sel-texto: #a9d3ff; --barra: #56acff; --foco: #56acff;
+  --cena: #070d18; --cena-texto: #e9f0fa; --cena-texto2: #9db0cb;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  color-scheme: light;
+  --fundo: #e3eaf3; --painel: #f9fbfe; --interno: #e8eef6; --texto: #101b2d; --texto2: #4a5b75; --borda: #ccd7e5;
+  --sel: #d6e6fa; --sel-texto: #0a3f7d; --barra: #0a62c4; --foco: #0a62c4; --cena: #0f1a2d;
+} }
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fundo: #e3eaf3; --painel: #f9fbfe; --interno: #e8eef6; --texto: #101b2d; --texto2: #4a5b75; --borda: #ccd7e5;
+  --sel: #d6e6fa; --sel-texto: #0a3f7d; --barra: #0a62c4; --foco: #0a62c4; --cena: #0f1a2d;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--fundo); color: var(--texto); font: 400 1rem/1.45 Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+ol, ul { list-style: none; padding: 0; }
+.topo, main { max-width: 1360px; margin: 0 auto; padding-inline: clamp(1rem, 2.6vw, 2rem); }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
+.volta { color: var(--texto2); text-decoration: none; }
+.volta:hover { color: var(--texto); text-decoration: underline; }
+.perguntas { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
+.perguntas button { padding: .55rem .9rem; border-radius: 8px; color: var(--texto2); white-space: nowrap; min-height: 44px; }
+.perguntas button:hover { color: var(--texto); }
+.perguntas button[aria-pressed="true"] { background: var(--sel); color: var(--sel-texto); font-weight: 600; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1rem; padding-bottom: 2rem; }
+.resposta { grid-column: 1 / -1; padding-block: .5rem .75rem; }
+h1 { font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: 800; font-stretch: 90%; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
+#apoio { color: var(--texto2); margin-top: .35rem; min-height: 1.45em; }
+h2 { font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
+.cena { position: relative; background: var(--cena); color: var(--cena-texto); border-radius: 18px; height: 740px; overflow: hidden; }
+#mapa { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.busca { position: absolute; left: 1.25rem; top: 1.1rem; width: 220px; }
+.busca label { display: block; font-size: .875rem; color: var(--cena-texto2); margin-bottom: .3rem; }
+.busca input { width: 100%; height: 44px; padding: 0 .8rem; border-radius: 8px; border: 1px solid #3a5078; background: #121e32; color: var(--cena-texto); }
+.busca input::placeholder { color: #8397b5; }
+#achados { background: #121e32; border: 1px solid #3a5078; border-radius: 10px; margin-top: .3rem; overflow: hidden; position: relative; z-index: 3; }
+#achados button { width: 100%; text-align: left; padding: .6rem .8rem; min-height: 44px; }
+#achados button:hover, #achados button:focus-visible { background: #17355c; color: #a9d3ff; }
+#achados li:not(:has(button)) { padding: .6rem .8rem; color: var(--cena-texto2); }
+.tudo { position: absolute; right: 1.25rem; top: 1.1rem; min-height: 44px; padding: 0 1rem; border-radius: 8px; background: #1e90ff; color: #04101f; font-weight: 600; }
+.ficha { position: absolute; right: 1.25rem; bottom: 1.25rem; width: 230px; background: #121e32; border-radius: 10px; padding: .85rem 1rem; pointer-events: none; }
+.ficha b { display: block; font-size: 1.125rem; line-height: 1.25; }
+.ficha strong { display: block; font-size: 1.625rem; font-weight: 800; line-height: 1.2; margin-top: .3rem; }
+.ficha span { display: block; font-size: .875rem; color: var(--cena-texto2); }
+.legenda { position: absolute; left: 1.25rem; bottom: 1.1rem; font-size: .875rem; color: var(--cena-texto2); max-width: 250px; pointer-events: none; background: color-mix(in srgb, var(--cena) 82%, transparent); border-radius: 10px; }
+.legenda ol { margin: .35rem 0 .5rem; display: grid; gap: .1rem; }
+.legenda li { display: flex; align-items: center; gap: .55rem; }
+.legenda i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.legenda small { font-size: .8125rem; line-height: 1.35; display: block; }
+.estados, .abaixo section { background: var(--painel); border-radius: 18px; padding: 1.1rem .75rem .75rem; }
+.estados { height: 740px; display: flex; flex-direction: column; }
+.estados h2, .abaixo h2 { padding: 0 .5rem .6rem; }
+.estados ol { flex: 1; display: grid; grid-auto-rows: minmax(0, 1fr); }
+.linha { display: grid; grid-template-columns: 9.4rem 1fr 3.6rem; align-items: center; gap: .6rem; width: 100%; height: 100%; padding: 0 .5rem; border-radius: 8px; text-align: left; font-size: .875rem; }
+.linha > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.linha i { height: 8px; border-radius: 0 4px 4px 0; background: var(--barra); min-width: 2px; }
+.linha em { font-style: normal; text-align: right; color: var(--texto2); }
+button.linha:hover { background: var(--interno); }
+button.linha[aria-pressed="true"] { background: var(--sel); color: var(--sel-texto); font-weight: 600; }
+button.linha[aria-pressed="true"] em { color: inherit; }
+.abaixo { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.abaixo section { display: flex; flex-direction: column; }
+.abaixo ol { flex: 1; display: grid; }
+.abaixo li { min-height: 2.1rem; }
+#cidades .linha { grid-template-columns: 14rem 1fr 3.6rem; }
+#cidades .vazio { padding: 0 .5rem; color: var(--texto2); }
+footer { grid-column: 1 / -1; color: var(--texto2); font-size: .875rem; max-width: 80ch; padding: .5rem; }
+@media (max-width: 960px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .estados { height: auto; } .estados li { height: 44px; }
+  .abaixo { grid-template-columns: minmax(0, 1fr); } .abaixo li { min-height: 44px; }
+}
+@media (max-width: 620px) {
+  .topo { flex-direction: column; align-items: stretch; gap: .5rem; padding-bottom: .5rem; }
+  .perguntas { margin-inline: -1rem; padding-inline: 1rem; }
+  .cena { height: auto; display: flex; flex-direction: column; padding: 1rem; gap: .75rem; }
+  #mapa { position: static; width: 100%; height: auto; aspect-ratio: 1 / 1; order: 1; }
+  .busca { position: relative; inset: auto; width: 100%; order: 0; } #achados { position: absolute; width: 100%; }
+  .legenda { position: static; max-width: none; order: 3; } .legenda ol { grid-template-columns: 1fr 1fr; }
+  .ficha { position: static; width: 100%; order: 2; }
+  .tudo { position: static; order: 2; }
+  .linha { grid-template-columns: 8.6rem 1fr 3.4rem; } #cidades .linha { grid-template-columns: 11rem 1fr 3.4rem; }
+}

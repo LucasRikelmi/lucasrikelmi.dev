@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brasil aceso: o CNEFE 2022 por município</title>
+<meta name="description" content="Obras, apartamentos, escolas, saúde e endereços sem número nos 5.570 municípios do Censo 2022.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%230c1524'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ffe39a'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://lucasrikelmi.dev/lab/cnefe/">
+<script>(function(){var r=document.documentElement;try{var c=document.cookie.match(/(?:^|; )tema=(light|dark|system)/);var t=c?c[1]:localStorage.getItem("tema");if(t==="light"||t==="dark")r.dataset.theme=t}catch(e){}})();</script>
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="topo">
+  <a class="volta" href="../../#brasil">lucasrikelmi.dev</a>
+  <div class="perguntas" role="group" aria-label="O que ver no mapa" id="perguntas"></div>
+</header>
+<main>
+  <div class="resposta" aria-live="polite">
+    <h1 id="titulo">Carregando os municípios</h1>
+    <p id="apoio"></p>
+  </div>
+  <section class="cena" aria-label="Mapa">
+    <canvas id="mapa" role="img" aria-label="Mapa do Brasil à noite, com um ponto de luz para cada município."></canvas>
+    <form class="busca" id="busca" role="search" autocomplete="off">
+      <label for="cidade">Ache sua cidade</label>
+      <input id="cidade" type="search" placeholder="Goiânia">
+      <ul id="achados" hidden></ul>
+    </form>
+    <button class="tudo" id="tudo" type="button" hidden>Ver o Brasil todo</button>
+    <div class="ficha" id="ficha" hidden></div>
+    <div class="legenda"><span id="legenda-nome"></span><ol id="legenda"></ol><small>Cada luz é um município. O tamanho é o número de endereços.</small></div>
+  </section>
+  <section class="estados" aria-labelledby="t-estados"><h2 id="t-estados">Escolha um estado</h2><ol id="estados"></ol></section>
+  <div class="abaixo">
+    <section aria-labelledby="t-cidades"><h2 id="t-cidades"></h2><ol id="cidades"></ol></section>
+    <section aria-labelledby="t-porte"><h2 id="t-porte">Muda com o tamanho da cidade?</h2><ol id="porte"></ol></section>
+  </div>
+  <footer>
+    <p>Fonte: IBGE, CNEFE e Censo Demográfico 2022. É um retrato de 2022, sem tendência. Obras, domicílios, escolas e saúde contam registros do cadastro, e um endereço pode ter mais de um. O CNEFE não separa público de privado.</p>
+  </footer>
+</main>
+<script src="painel.js" type="module"></script>
+</body>
+</html>
