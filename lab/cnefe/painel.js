@@ -5,16 +5,17 @@ const pct = (v) => num(v * 100) + "%";
 const ARTIGO = { a: ["BA", "PB"], o: ["AC", "AM", "AP", "CE", "DF", "ES", "MA", "PA", "PR", "PI", "RJ", "RN", "RS", "TO"] };
 const comArtigo = (e) => (ARTIGO.a.includes(e.uf) ? "A " : ARTIGO.o.includes(e.uf) ? "O " : "") + e.nome;
 const PERGUNTAS = {
-  obras: { rotulo: "Obras", de: "obras", por: "dom", vezes: 1000, fmt: num, cortes: [20, 35, 50, 80], faixas: ["até 20", "20 a 35", "35 a 50", "50 a 80", "80 ou mais"], un: "obras por mil domicílios", leg: "Obras por mil domicílios", lider: (e) => `${e} era onde mais se construía` },
-  apartamentos: { rotulo: "Apartamentos", de: "ap", por: "dom", vezes: 1, fmt: pct, cortes: [.01, .05, .15, .3], faixas: ["até 1%", "1% a 5%", "5% a 15%", "15% a 30%", "30% ou mais"], un: "dos domicílios em apartamento", leg: "Domicílios em apartamento", lider: (e) => `${e} era onde mais se morava em apartamento` },
-  escolas: { rotulo: "Escolas", de: "ensino", por: "hab", vezes: 10000, fmt: num, cortes: [10, 15, 22, 32], faixas: ["até 10", "10 a 15", "15 a 22", "22 a 32", "32 ou mais"], un: "estabelecimentos de ensino por 10 mil habitantes", leg: "Ensino por 10 mil habitantes", lider: (e) => `${e} tinha mais escolas por habitante` },
-  saude: { rotulo: "Saúde", de: "saude", por: "hab", vezes: 10000, fmt: num, cortes: [6, 10, 14, 20], faixas: ["até 6", "6 a 10", "10 a 14", "14 a 20", "20 ou mais"], un: "estabelecimentos de saúde por 10 mil habitantes", leg: "Saúde por 10 mil habitantes", lider: (e) => `${e} tinha mais unidades de saúde por habitante` },
-  numero: { rotulo: "Sem número", de: "sn", por: "end", vezes: 1, fmt: pct, cortes: [.05, .15, .35, .65], faixas: ["até 5%", "5% a 15%", "15% a 35%", "35% a 65%", "65% ou mais"], un: "dos endereços sem número", leg: "Endereços sem número", lider: (e) => `${e} era onde mais faltava número na porta` },
+  obras: { rotulo: "Obras", ic: "obras", de: "obras", por: "dom", vezes: 1000, fmt: num, cortes: [20, 35, 50, 80], faixas: ["até 20", "20 a 35", "35 a 50", "50 a 80", "80 ou mais"], un: "obras por mil domicílios", leg: "Obras por mil domicílios", lider: (e) => `${e} era onde mais se construía` },
+  apartamentos: { rotulo: "Apartamentos", ic: "predio", de: "ap", por: "dom", vezes: 1, fmt: pct, cortes: [.01, .05, .15, .3], faixas: ["até 1%", "1% a 5%", "5% a 15%", "15% a 30%", "30% ou mais"], un: "dos domicílios em apartamento", leg: "Domicílios em apartamento", lider: (e) => `${e} era onde mais se morava em apartamento` },
+  escolas: { rotulo: "Escolas", ic: "escola", de: "ensino", por: "hab", vezes: 10000, fmt: num, cortes: [10, 15, 22, 32], faixas: ["até 10", "10 a 15", "15 a 22", "22 a 32", "32 ou mais"], un: "estabelecimentos de ensino por 10 mil habitantes", leg: "Ensino por 10 mil habitantes", lider: (e) => `${e} tinha mais escolas por habitante` },
+  saude: { rotulo: "Saúde", ic: "saude", de: "saude", por: "hab", vezes: 10000, fmt: num, cortes: [6, 10, 14, 20], faixas: ["até 6", "6 a 10", "10 a 14", "14 a 20", "20 ou mais"], un: "estabelecimentos de saúde por 10 mil habitantes", leg: "Saúde por 10 mil habitantes", lider: (e) => `${e} tinha mais unidades de saúde por habitante` },
+  numero: { rotulo: "Sem número", ic: "numero", de: "sn", por: "end", vezes: 1, fmt: pct, cortes: [.05, .15, .35, .65], faixas: ["até 5%", "5% a 15%", "15% a 35%", "35% a 65%", "65% ou mais"], un: "dos endereços sem número", leg: "Endereços sem número", lider: (e) => `${e} era onde mais faltava número na porta` },
 };
 const PORTES = [[5e3, "Até 5 mil habitantes"], [2e4, "5 a 20 mil"], [5e4, "20 a 50 mil"], [1e5, "50 a 100 mil"], [5e5, "100 a 500 mil"], [Infinity, "Mais de 500 mil"]];
 const $ = (id) => document.getElementById(id);
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 const semAcento = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const icone = (n) => { const NS = "http://www.w3.org/2000/svg", e = document.createElementNS(NS, "svg"), u = document.createElementNS(NS, "use"); e.setAttribute("class", "ic"); e.setAttribute("aria-hidden", "true"); u.setAttribute("href", `#i-${n}`); e.append(u); return e; };
 const cel = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
 
 const bruto = window.DADOS_CNEFE ?? await fetch("dados.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -25,7 +26,17 @@ M.forEach((m) => { m.x = m.lon * .97; m.y = -m.lat; m.busca = semAcento(m.nome);
 const ordem = [...M].sort((a, b) => b.end - a.end);
 
 const taxa = (itens, p) => { let a = 0, b = 0; for (const m of itens) { a += m[p.de]; b += m[p.por]; } return b ? a / b * p.vezes : 0; };
-let chave = "obras", estado = null, cidade = null, passando = null;
+let chave = "obras", estado = null, cidade = null, passando = null, porte = null, banda = null;
+
+// Conta do valor anterior até o novo no próprio elemento.
+function contar(el, v, fmt) {
+  const de = el._v ?? v; el._v = v; cancelAnimationFrame(el._q);
+  if (calmo.matches || de === v) { el.textContent = fmt(v); return; }
+  const t0 = performance.now(), passo = (t) => { const u = Math.min(1, Math.max(0, (t - t0) / 600)); el.textContent = fmt(de + (v - de) * (1 - (1 - u) ** 3)); if (u < 1) el._q = requestAnimationFrame(passo); };
+  passo(t0); el._q = requestAnimationFrame(passo);
+}
+const noPorte = (m, i) => m.hab <= PORTES[i][0] && (i === 0 || m.hab > PORTES[i - 1][0]);
+const ativo = (m) => (estado === null || m.uf === estado) && (porte === null || noPorte(m, porte)) && (banda === null || faixa(taxa([m], PERGUNTAS[chave]), PERGUNTAS[chave]) === banda);
 
 // ---- mapa
 const tela = $("mapa"), ctx = tela.getContext("2d");
@@ -53,23 +64,30 @@ function desenhar() {
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, L, A);
   for (const m of ordem) {
     const [x, y] = px(m); if (x < -40 || y < -40 || x > L + 40 || y > A + 40) continue;
-    ctx.globalAlpha = estado === null || m.uf === estado ? 1 : .16;
+    ctx.globalAlpha = m.a;
     ctx.fillStyle = `rgb(${m.cor[0] | 0},${m.cor[1] | 0},${m.cor[2] | 0})`;
     ctx.beginPath(); ctx.arc(x, y, raio(m), 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
   const foco = passando ?? cidade;
-  if (foco) { const [x, y] = px(foco); ctx.strokeStyle = "#e9f0fa"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, raio(foco) + 5, 0, 7); ctx.stroke(); }
+  if (foco) { const [x, y] = px(foco); ctx.strokeStyle = "#e9f0fa"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, raio(foco) + 5, 0, 7); ctx.stroke();
+    if (onda < 1 && foco === cidade) { ctx.globalAlpha = 1 - onda; ctx.beginPath(); ctx.arc(x, y, raio(foco) + 5 + onda * 34, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } }
+}
+let onda = 1, quadroOnda = 0;
+function pulsar() {
+  cancelAnimationFrame(quadroOnda); onda = 1; desenhar(); if (calmo.matches || !cidade) return;
+  const t0 = performance.now(), passo = (t) => { onda = Math.min(1, Math.max(0, (t - t0) / 700)); desenhar(); if (onda < 1) quadroOnda = requestAnimationFrame(passo); };
+  quadroOnda = requestAnimationFrame(passo);
 }
 function animar(imediato) {
   const p = PERGUNTAS[chave], fim = alvoCamera(), de = cam ?? fim;
-  M.forEach((m) => { m.c0 = m.cor; m.c1 = RGB[faixa(taxa([m], p), p)]; });
+  M.forEach((m) => { m.a0 = m.a ?? 1; m.a1 = ativo(m) ? 1 : .1; m.c0 = m.cor; m.c1 = RGB[faixa(taxa([m], p), p)]; });
   cancelAnimationFrame(quadro);
   const t0 = performance.now(), dura = imediato || calmo.matches ? 0 : 650;
   const passo = (t) => {
     const u = dura ? Math.min(1, Math.max(0, (t - t0) / dura)) : 1, e = 1 - (1 - u) ** 3;
     cam = { x: de.x + (fim.x - de.x) * e, y: de.y + (fim.y - de.y) * e, k: de.k * (fim.k / de.k) ** e };
-    for (const m of M) m.cor = m.c0.map((v, i) => v + (m.c1[i] - v) * e);
+    for (const m of M) { m.a = m.a0 + (m.a1 - m.a0) * e; m.cor = m.c0.map((v, i) => v + (m.c1[i] - v) * e); }
     desenhar(); if (u < 1) quadro = requestAnimationFrame(passo);
   };
   passo(t0);
@@ -82,53 +100,87 @@ function medir() {
 function perto(ev, limite) {
   const r = tela.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
   let melhor = null, dist = limite;
-  for (const m of M) { if (estado !== null && m.uf !== estado) continue; const [a, b] = px(m), d = Math.max(0, Math.hypot(a - x, b - y) - raio(m)); if (d < dist || (d === dist && melhor && m.end < melhor.end)) { dist = d; melhor = m; } }
+  for (const m of M) { if (!ativo(m)) continue; const [a, b] = px(m), d = Math.max(0, Math.hypot(a - x, b - y) - raio(m)); if (d < dist || (d === dist && melhor && m.end < melhor.end)) { dist = d; melhor = m; } }
   return melhor;
 }
 tela.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const m = perto(e, 10); if (m !== passando) { passando = m; tela.style.cursor = m ? "pointer" : ""; ficha(); desenhar(); } });
 tela.addEventListener("pointerleave", () => { if (passando) { passando = null; ficha(); desenhar(); } });
-tela.addEventListener("click", (e) => { cidade = perto(e, 18); passando = null; ficha(); desenhar(); });
+tela.addEventListener("click", (e) => { cidade = perto(e, 18); passando = null; ficha(); pulsar(); });
 
 // ---- textos e listas
 function ficha() {
   const m = passando ?? cidade, f = $("ficha"); f.hidden = !m; if (!m) return;
-  const p = PERGUNTAS[chave], v = taxa([m], p), pos = 1 + M.filter((o) => taxa([o], p) > v).length;
-  f.replaceChildren(cel("b", { textContent: `${m.nome} (${estados[m.uf].uf})` }), cel("strong", { textContent: p.fmt(v) }), cel("span", { textContent: p.un }),
-    cel("span", { textContent: `${pos.toLocaleString("pt-BR")}ª maior taxa entre 5.570` }), cel("span", { textContent: `${m.hab.toLocaleString("pt-BR")} habitantes` }));
+  if (!f.firstChild) {
+    const nome = cel("span"), valor = cel("strong"), un = cel("span"), pos = cel("span"), hab = cel("span");
+    const barras = ["eu", "", ""].map((c) => cel("i", { className: c })), rotulos = barras.map(() => cel("em"));
+    f._p = { nome, valor, un, pos, hab, barras, rotulos };
+    f.append(cel("b", {}, icone("pino"), nome), valor, un, cel("div", { className: "comp" }, ...barras.flatMap((b, i) => [rotulos[i], cel("div", {}, b)])), pos, hab);
+  }
+  const p = PERGUNTAS[chave], v = taxa([m], p), q = f._p, tres = [v, taxa(estados[m.uf].itens, p), taxa(M, p)], max = Math.max(...tres);
+  q.nome.textContent = `${m.nome} (${estados[m.uf].uf})`; contar(q.valor, v, p.fmt); q.un.textContent = p.un;
+  ["Cidade", estados[m.uf].uf, "Brasil"].forEach((t, i) => { q.rotulos[i].textContent = t; q.barras[i].style.width = `${max ? tres[i] / max * 100 : 0}%`; });
+  q.pos.textContent = `${(1 + M.filter((o) => taxa([o], p) > v).length).toLocaleString("pt-BR")}ª maior taxa entre 5.570`;
+  q.hab.textContent = `${m.hab.toLocaleString("pt-BR")} habitantes`;
 }
-const linha = (nome, v, max, p, props) => {
-  const b = cel("i"); b.style.width = `${max ? v / max * 100 : 0}%`;
-  return cel("li", {}, cel(props ? "button" : "div", { className: "linha", ...props }, cel("span", { textContent: nome, title: nome }), b, cel("em", { textContent: p.fmt(v) })));
+const linha = (nome, onclick) => {
+  const barra = cel("i"), valor = cel("em"), corpo = cel("button", { type: "button", className: "linha", onclick }, cel("span", { textContent: nome, title: nome }), cel("div", {}, barra), valor);
+  barra.style.width = "0%";
+  return Object.assign(cel("li", {}, corpo), { corpo, por(v, max, p) { contar(valor, v, p.fmt); barra.style.width = `${max ? v / max * 100 : 0}%`; } });
 };
-function pintar(foco) {
+const filtrar = (fn) => { fn(); if (cidade && !ativo(cidade)) cidade = null; passando = null; mudar(); };
+const paraMapa = () => $("mapa").scrollIntoView({ block: "center", behavior: calmo.matches ? "auto" : "smooth" });
+const linhasEstado = estados.map((e) => linha(e.nome, () => { filtrar(() => { estado = estado === e.i ? null : e.i; }); if (innerWidth <= 960) paraMapa(); }));
+const linhasPorte = PORTES.map(([, nome], i) => linha(nome, () => { filtrar(() => { porte = porte === i ? null : i; }); paraMapa(); }));
+$("estados").append(...linhasEstado); $("porte").append(...linhasPorte);
+// Reordena os estados deslizando cada linha da posição antiga para a nova.
+function reordenar(lista) {
+  const ol = $("estados"), antes = linhasEstado.map((l) => l.offsetTop), foco = document.activeElement;
+  ol.append(...lista.map(({ e }) => linhasEstado[e.i])); if (ol.contains(foco)) foco.focus({ preventScroll: true });
+  if (!calmo.matches) linhasEstado.forEach((l, i) => { const d = antes[i] - l.offsetTop; if (d) l.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.2,.7,.1,1)" }); });
+}
+const trocar = (el, t) => { if (el.textContent === t) return; el.textContent = t; el.classList.remove("troca"); void el.offsetWidth; el.classList.add("troca"); };
+let ordemAtual = "";
+function pintar() {
   const p = PERGUNTAS[chave], brasil = taxa(M, p), itens = estado === null ? M : estados[estado].itens;
   const lista = estados.map((e) => ({ e, v: taxa(e.itens, p) })).sort((a, b) => b.v - a.v);
   for (const b of $("perguntas").children) b.setAttribute("aria-pressed", b.dataset.k === chave);
   if (estado === null) {
-    $("titulo").textContent = p.lider(comArtigo(lista[0].e));
-    $("apoio").textContent = `${p.fmt(lista[0].v)} ${p.un}. No Brasil, ${p.fmt(brasil)}.`;
+    trocar($("titulo"), p.lider(comArtigo(lista[0].e))); trocar($("apoio"), `${p.fmt(lista[0].v)} ${p.un}. No Brasil, ${p.fmt(brasil)}.`);
   } else {
-    const n = lista.findIndex((l) => l.e.i === estado), v = lista[n].v;
-    $("titulo").textContent = `${estados[estado].nome}: ${p.fmt(v)} ${p.un}`;
-    $("apoio").textContent = `${n + 1}ª maior taxa entre os 27. No Brasil, ${p.fmt(brasil)}.`;
+    const n = lista.findIndex((l) => l.e.i === estado);
+    trocar($("titulo"), `${estados[estado].nome}: ${p.fmt(lista[n].v)} ${p.un}`); trocar($("apoio"), `${n + 1}ª maior taxa entre os 27. No Brasil, ${p.fmt(brasil)}.`);
   }
   $("legenda-nome").textContent = p.leg;
-  $("legenda").replaceChildren(...p.faixas.map((t, i) => { const q = cel("i"); q.style.background = RAMPA[i]; return cel("li", {}, q, t); }));
-  $("estados").replaceChildren(...lista.map(({ e, v }) => { const li = linha(e.nome, v, lista[0].v, p, { type: "button", onclick: () => { estado = estado === e.i ? null : e.i; cidade = passando = null; mudar(e.i); if (innerWidth <= 960) $("titulo").scrollIntoView({ behavior: calmo.matches ? "auto" : "smooth" }); } }); li.firstChild.setAttribute("aria-pressed", estado === e.i); li.firstChild.dataset.e = e.i; return li; }));
-  if (foco !== undefined) $("estados").querySelector(`[data-e="${foco}"]`)?.focus({ preventScroll: true });
-  const grandes = itens.filter((m) => m.hab >= 1e5).map((m) => ({ m, v: taxa([m], p) })).sort((a, b) => b.v - a.v).slice(0, 10);
+  if ($("legenda").dataset.k !== chave) {
+    $("legenda").dataset.k = chave;
+    $("legenda").replaceChildren(...p.faixas.map((t, i) => { const q = cel("i"); q.style.background = RAMPA[i]; return cel("li", {}, cel("button", { type: "button", onclick: () => filtrar(() => { banda = banda === i ? null : i; }) }, q, t)); }));
+  }
+  [...$("legenda").children].forEach((l, i) => l.firstChild.setAttribute("aria-pressed", banda === i));
+  if (ordemAtual !== chave) { ordemAtual = chave; reordenar(lista); }
+  lista.forEach(({ e, v }) => { linhasEstado[e.i].por(v, lista[0].v, p); linhasEstado[e.i].corpo.setAttribute("aria-pressed", estado === e.i); });
   $("t-cidades").textContent = "Maiores taxas entre cidades com 100 mil habitantes ou mais" + (estado === null ? "" : `, ${estados[estado].uf}`);
-  $("cidades").replaceChildren(...(grandes.length ? grandes.map(({ m, v }) => linha(`${m.nome} (${estados[m.uf].uf})`, v, grandes[0].v, p, { type: "button", onclick: () => { cidade = m; ficha(); desenhar(); $("mapa").scrollIntoView({ block: "center", behavior: calmo.matches ? "auto" : "smooth" }); } })) : [cel("li", { className: "vazio", textContent: "Nenhuma cidade desse tamanho no estado." })]));
-  let min = 0; const g = PORTES.map(([max, nome]) => { const x = itens.filter((m) => m.hab > min && m.hab <= max); min = max; return { nome, n: x.length, v: taxa(x, p) }; }).filter((x) => x.n);
-  $("porte").replaceChildren(...g.map((x) => linha(x.nome, x.v, Math.max(...g.map((y) => y.v)), p)));
+  if ($("cidades").dataset.k !== `${chave}/${estado}`) {
+    $("cidades").dataset.k = `${chave}/${estado}`;
+    const grandes = itens.filter((m) => m.hab >= 1e5).map((m) => ({ m, v: taxa([m], p) })).sort((a, b) => b.v - a.v).slice(0, 10);
+    $("cidades").replaceChildren(...(grandes.length ? grandes.map(({ m, v }, i) => {
+      const l = linha(`${m.nome} (${estados[m.uf].uf})`, () => { cidade = m; passando = porte = banda = null; mudar(); pulsar(); paraMapa(); });
+      l.style.animationDelay = `${i * 35}ms`; l.por(v, 0, p); requestAnimationFrame(() => l.por(v, grandes[0].v, p)); return l;
+    }) : [cel("li", { className: "vazio", textContent: "Nenhuma cidade desse tamanho no estado." })]));
+  }
+  const g = PORTES.map((_, i) => { const x = itens.filter((m) => noPorte(m, i)); return { n: x.length, v: taxa(x, p) }; }), topo = Math.max(...g.map((x) => x.v));
+  g.forEach((x, i) => { linhasPorte[i].hidden = !x.n; linhasPorte[i].por(x.v, topo, p); linhasPorte[i].corpo.setAttribute("aria-pressed", porte === i); });
+  const n = M.filter(ativo).length, chips = [];
+  if (porte !== null) chips.push([PORTES[porte][1], () => { porte = null; }]);
+  if (banda !== null) chips.push([p.faixas[banda], () => { banda = null; }]);
+  $("filtros").replaceChildren(...chips.map(([t, tirar]) => cel("button", { type: "button", title: "Tirar o filtro", onclick: () => filtrar(tirar) }, t, icone("fechar"))), ...(chips.length ? [cel("span", { textContent: `${n.toLocaleString("pt-BR")} ${n === 1 ? "município" : "municípios"}` })] : []));
   $("tudo").hidden = estado === null; ficha();
 }
-function mudar(foco) { pintar(foco); animar(); }
-$("perguntas").append(...Object.entries(PERGUNTAS).map(([k, p]) => { const b = cel("button", { type: "button", textContent: p.rotulo, onclick: () => { chave = k; mudar(); } }); b.dataset.k = k; return b; }));
-$("tudo").onclick = () => { estado = cidade = null; mudar(); };
+function mudar() { pintar(); animar(); }
+$("perguntas").append(...Object.entries(PERGUNTAS).map(([k, p]) => { const b = cel("button", { type: "button", onclick: () => filtrar(() => { chave = k; banda = null; }) }, icone(p.ic), p.rotulo); b.dataset.k = k; return b; }));
+$("tudo").onclick = () => { estado = cidade = porte = banda = null; mudar(); };
 
 // ---- busca
-const irPara = (m) => { cidade = m; passando = null; if (estado !== null && estado !== m.uf) { estado = null; mudar(); } $("cidade").value = m.nome; $("achados").hidden = true; ficha(); desenhar(); };
+const irPara = (m) => { cidade = m; passando = null; if (!ativo(m)) { porte = banda = null; if (estado !== m.uf) estado = null; mudar(); } $("cidade").value = m.nome; $("achados").hidden = true; ficha(); pulsar(); };
 const achar = () => { const q = semAcento($("cidade").value.trim()); return q.length < 2 ? null : M.filter((m) => m.busca.includes(q)).sort((a, b) => b.busca.startsWith(q) - a.busca.startsWith(q) || b.hab - a.hab).slice(0, 5); };
 $("cidade").addEventListener("input", () => {
   const r = achar(); $("achados").hidden = !r;
