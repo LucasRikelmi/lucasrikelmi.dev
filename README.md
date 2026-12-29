@@ -10,8 +10,10 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 | Caminho | O que é |
 |---|---|
 | `index.html` | Página do portfólio |
-| `assets/css/base.css` | Tokens de cor (claro/escuro) e de movimento, tipografia em `rem`, seletor de tema e efeitos compartilhados |
-| `assets/js/site.js` | Tema (sistema / claro / escuro), menu mobile, holofote no hover e revelação ao rolar |
+| `assets/css/camadas.css` | Folha única da página inicial e do 404: cores (claro/escuro), tipografia, cenas e camadas |
+| `assets/js/placas.js` | Desenho das camadas em SVG: cada tipo de placa é uma função pequena |
+| `assets/js/camadas.js` | Abertura das camadas na rolagem, detalhe de cada camada, filtros da stack e medida do DMA |
+| `assets/js/site.js` | Tema (sistema / claro / escuro) e menu mobile |
 | `assets/js/geo-playground.js` | Playground que roda o `demo/nexo/js/geo_core.js` sobre a cidade fictícia de `assets/js/geo-town.js` |
 | `demo/nexo/` | **NEXO**: demo navegável de um sistema de gestão de operações de campo (100% no navegador, dados cifrados, PDFs, mapas KML). Dados fictícios. |
 | `demo/locadora/` | Primeira versão das telas da **Locadora**, com a API simulada no navegador e o teste de concorrência. A versão atual tem [repositório próprio](https://github.com/LucasRikelmi/locadora) e está em [locadora.lucasrikelmi.dev](https://locadora.lucasrikelmi.dev). |
@@ -43,20 +45,18 @@ DB_PASSWORD=sua-senha ./mvnw spring-boot:run   # DB_URL e DB_USER também podem 
 
 Os valores monetários passaram de `float` para `BigDecimal` (`numeric(12,2)`). Num banco criado antes dessa mudança, o `ddl-auto=update` do Hibernate não altera o tipo das colunas existentes; recrie o banco de desenvolvimento ou rode um `ALTER TABLE ... TYPE numeric(12,2)` nas colunas de valor.
 
+## Projeto novo na página
+
+1. Em `index.html`, copie uma `<section class="cena">` e troque os textos. Cada `<li data-placa="...">` é uma camada, de cima para baixo.
+2. Use um desenho que já existe em `placas.js` ou escreva outro em `D`: um plano de 200 x 150 e, se precisar, volumes com `caixa()`.
+3. Acrescente a sigla do projeto em `NOMES` (`camadas.js`), um botão em `.filtros` e a sigla no `data-p` das tecnologias dele.
+
 ## Movimento
 
-Tokens em `assets/css/base.css`. Anima-se só `transform` e `opacity`.
-
-| Token | Valor | Uso |
-|---|---|---|
-| `--dur-fast` | 160 ms | cor, borda, hover |
-| `--dur-base` | 280 ms | translate de botão, menu, crossfade de galeria |
-| `--dur-slow` | 600 ms | reveal ao rolar, pino do mapa, barras |
-| `--ease-out` | `cubic-bezier(.2,.7,.1,1)` | padrão: entrada e resposta a input |
-| `--ease-in-out` | `cubic-bezier(.65,0,.35,1)` | troca de estado no lugar (aba, cor, tema) |
-| `--ease-emph` | `cubic-bezier(.16,1,.3,1)` | só o que precisa chamar atenção (hero, barras do laboratório) |
-
-O reveal entra em sequência entre irmãos (60 ms por passo, no máximo 5). Com `prefers-reduced-motion: reduce`, o deslocamento some e fica só um fade curto.
+- A rolagem controla a abertura das camadas (`--e`, de 0 a 1). Tudo é reversível e um laço só cuida de todos os modelos visíveis; ele dorme quando nada muda.
+- O movimento usa `transform` e `opacity`. As três curvas estão no começo de `camadas.css`.
+- Com `prefers-reduced-motion: reduce`, as camadas já aparecem abertas e a página não prende a rolagem.
+- Sem JavaScript, as camadas viram lista de texto e os links continuam funcionando.
 
 ## Licença
 
