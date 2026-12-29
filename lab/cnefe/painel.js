@@ -22,6 +22,7 @@ const bruto = window.DADOS_CNEFE ?? await fetch("dados.json").then((r) => { if (
   .catch(() => { $("titulo").textContent = "Não deu para carregar os dados"; $("apoio").textContent = "Recarregue a página para tentar de novo."; throw new Error("dados.json"); });
 const M = bruto.municipios.map((l) => Object.fromEntries(bruto.campos.map((c, i) => [c, l[i]])));
 const estados = bruto.estados.map(([uf, nome], i) => ({ i, uf, nome, itens: M.filter((m) => m.uf === i) }));
+estados.forEach((e) => e.itens.forEach((m, i) => { m.n = i; }));
 M.forEach((m) => { m.x = m.lon * .97; m.y = -m.lat; m.busca = semAcento(m.nome); m.cor = [7, 13, 24]; });
 const ordem = [...M].sort((a, b) => b.end - a.end);
 
@@ -49,12 +50,40 @@ function caixa(itens) {
   for (const m of itens) { a = Math.min(a, m.x); b = Math.min(b, m.y); c = Math.max(c, m.x); d = Math.max(d, m.y); }
   return { x: (a + c) / 2, y: (b + d) / 2, w: Math.max(c - a, 1.6), h: Math.max(d - b, 1.6) };
 }
+// ---- malhas do IBGE: o contorno do país vem no início; os municípios, só do estado escolhido.
+const malhas = {};
+let contorno = null, brilho = 0, quadroBrilho = 0;
+function montar({ t, a, g }) {
+  const arcos = a.map((d) => { const p = []; let x = 0, y = 0; for (let i = 0; i < d.length; i += 2) { x += d[i]; y += d[i + 1]; p.push([(x * t[0] + t[2]) * .97, -(y * t[1] + t[3])]); } return p; });
+  const usos = arcos.map(() => 0), pos = (i) => (i < 0 ? ~i : i);
+  g.forEach((aneis) => aneis.forEach((an) => an.forEach((i) => usos[pos(i)]++)));
+  const riscar = (indices) => { const c = new Path2D(); indices.forEach((i) => arcos[i].forEach(([x, y], n) => (n ? c.lineTo(x, y) : c.moveTo(x, y)))); return c; };
+  const todos = arcos.map((_, i) => i), pontos = [];
+  const areas = g.map((aneis) => { const c = new Path2D(); aneis.forEach((an) => { let n = 0; an.forEach((i) => { const l = i < 0 ? [...arcos[~i]].reverse() : arcos[i]; l.forEach(([x, y], q) => { if (n && !q) return; if (n++) c.lineTo(x, y); else c.moveTo(x, y); if (x < -33) pontos.push({ x, y }); }); }); c.closePath(); }); return c; });
+  return { areas, fora: riscar(todos.filter((i) => usos[i] === 1)), dentro: riscar(todos.filter((i) => usos[i] > 1)), caixa: caixa(pontos) };
+}
+const baixar = (n) => fetch(`malhas/${n}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(montar);
+baixar("br").then((c) => { contorno = c; if (cam) desenhar(); }).catch(() => {});
+// Sem a malha, o mapa continua funcionando com os pontos.
+function trazerMalha() {
+  cancelAnimationFrame(quadroBrilho); brilho = 0; if (estado === null) return;
+  const i = estado, surgir = () => {
+    if (estado !== i) return; animar();
+    const t0 = performance.now(), passo = (t) => { brilho = calmo.matches ? 1 : Math.min(1, Math.max(0, (t - t0) / 500)); desenhar(); if (brilho < 1) quadroBrilho = requestAnimationFrame(passo); };
+    quadroBrilho = requestAnimationFrame(passo);
+  };
+  if (malhas[i]) surgir(); else baixar(estados[i].uf.toLowerCase()).then((m) => { malhas[i] = m; surgir(); }).catch(() => {});
+}
+const malha = () => (estado === null ? null : malhas[estado]);
 const BRASIL = caixa(M.filter((m) => m.lon < -33));
 function alvoCamera() {
-  const b = estado === null ? BRASIL : caixa(estados[estado].itens);
+  const b = estado === null ? BRASIL : malha()?.caixa ?? caixa(estados[estado].itens);
   const estreito = L < 560;
   const folga = estreito ? 16 : 56;
-  return { x: b.x, y: b.y, k: Math.min((L - folga * 2) / b.w, (A - folga * 2) / b.h) };
+  // No estado, o desenho fica à direita da busca e da legenda para nada cobrir o contorno.
+  const lado = estado === null || L < 700 ? 0 : 270, borda = lado ? 28 : folga;
+  const k = Math.min((L - lado - borda * 2) / b.w, (A - folga * 2) / b.h);
+  return { x: b.x - lado / 2 / k, y: b.y, k };
 }
 const px = (m) => [(m.x - cam.x) * cam.k + L / 2 , (m.y - cam.y) * cam.k + A / 2];
 const raio = (m) => (.7 + Math.sqrt(m.end) / 118) * Math.min(L, A) / 700 * Math.min(2.4, Math.sqrt(cam.k / camBrasil())) + .35;
@@ -62,6 +91,15 @@ const camBrasil = () => { const f = L < 560 ? 16 : 56; return Math.min((L - f * 
 function desenhar() {
   const d = devicePixelRatio || 1;
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, L, A);
+  const mapear = () => ctx.setTransform(d * cam.k, 0, 0, d * cam.k, d * (L / 2 - cam.x * cam.k), d * (A / 2 - cam.y * cam.k));
+  const traco = (c, cor, larg) => { ctx.strokeStyle = cor; ctx.lineWidth = larg / cam.k; ctx.stroke(c); };
+  const local = malha(); ctx.lineJoin = "round"; mapear();
+  if (contorno) { traco(contorno.dentro, "#374d74", 1); traco(contorno.fora, "#4a6490", 1.25); }
+  if (local && brilho) {
+    for (const m of estados[estado].itens) { ctx.globalAlpha = brilho * (.06 + .46 * m.a); ctx.fillStyle = `rgb(${m.cor[0] | 0},${m.cor[1] | 0},${m.cor[2] | 0})`; ctx.fill(local.areas[m.n]); }
+    ctx.globalAlpha = brilho; traco(local.dentro, "#070d18", 1.25); traco(local.fora, "#9db0cb", 1.75);
+  }
+  ctx.globalAlpha = 1; ctx.setTransform(d, 0, 0, d, 0, 0);
   for (const m of ordem) {
     const [x, y] = px(m); if (x < -40 || y < -40 || x > L + 40 || y > A + 40) continue;
     ctx.globalAlpha = m.a;
@@ -70,6 +108,7 @@ function desenhar() {
   }
   ctx.globalAlpha = 1;
   const foco = passando ?? cidade;
+  if (foco && local && foco.uf === estado) { mapear(); traco(local.areas[foco.n], "#e9f0fa", 2.5); ctx.setTransform(d, 0, 0, d, 0, 0); }
   if (foco) { const [x, y] = px(foco); ctx.strokeStyle = "#e9f0fa"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, raio(foco) + 5, 0, 7); ctx.stroke();
     if (onda < 1 && foco === cidade) { ctx.globalAlpha = 1 - onda; ctx.beginPath(); ctx.arc(x, y, raio(foco) + 5 + onda * 34, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } }
 }
@@ -99,6 +138,8 @@ function medir() {
 }
 function perto(ev, limite) {
   const r = tela.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  const local = malha();
+  if (local) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const mx = (x - L / 2) / cam.k + cam.x, my = (y - A / 2) / cam.k + cam.y, dono = estados[estado].itens.find((m) => ctx.isPointInPath(local.areas[m.n], mx, my)); ctx.restore(); if (dono) return ativo(dono) ? dono : null; }
   let melhor = null, dist = limite;
   for (const m of M) { if (!ativo(m)) continue; const [a, b] = px(m), d = Math.max(0, Math.hypot(a - x, b - y) - raio(m)); if (d < dist || (d === dist && melhor && m.end < melhor.end)) { dist = d; melhor = m; } }
   return melhor;
@@ -175,7 +216,8 @@ function pintar() {
   $("filtros").replaceChildren(...chips.map(([t, tirar]) => cel("button", { type: "button", title: "Tirar o filtro", onclick: () => filtrar(tirar) }, t, icone("fechar"))), ...(chips.length ? [cel("span", { textContent: `${n.toLocaleString("pt-BR")} ${n === 1 ? "município" : "municípios"}` })] : []));
   $("tudo").hidden = estado === null; ficha();
 }
-function mudar() { pintar(); animar(); }
+let estadoAntes = null;
+function mudar() { pintar(); animar(); if (estado !== estadoAntes) { estadoAntes = estado; trazerMalha(); } }
 $("perguntas").append(...Object.entries(PERGUNTAS).map(([k, p]) => { const b = cel("button", { type: "button", onclick: () => filtrar(() => { chave = k; banda = null; }) }, icone(p.ic), p.rotulo); b.dataset.k = k; return b; }));
 $("tudo").onclick = () => { estado = cidade = porte = banda = null; mudar(); };
 
