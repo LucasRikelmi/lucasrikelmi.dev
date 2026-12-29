@@ -1,0 +1,36 @@
+name: Simulador RV32
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths: ["lab/cpu/**", ".github/workflows/simulador.yml"]
+  pull_request:
+    paths: ["lab/cpu/**", ".github/workflows/simulador.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nucleo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: lab/cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lab/cpu/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Tipos
+        run: npm run check
+      - name: Testes
+        run: npm test
+      - name: JavaScript publicado confere com o TypeScript
+        run: |
+          npm run build
+          test -z "$(git status --porcelain js/core)" || { git diff --stat js/core; echo "Rode 'npm run build' em lab/cpu e faça commit de js/core."; exit 1; }

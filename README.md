@@ -1,7 +1,7 @@
 # lucasrikelmi.dev
 
 Portfólio de **Lucas Rikelmi**, publicado em [lucasrikelmi.dev](https://lucasrikelmi.dev).
-Site estático (HTML, CSS e JS puros), sem build e sem dependências de CDN: fontes e bibliotecas são servidas pelo próprio site.
+Site estático (HTML, CSS e JS), sem build na publicação e sem dependências de CDN: fontes e bibliotecas são servidas pelo próprio site.
 
 O projeto principal apresentado aqui, o **Candeia** (geocodificação de endereços brasileiros a partir do CNEFE 2022), vive no próprio repositório: [github.com/LucasRikelmi/candeia](https://github.com/LucasRikelmi/candeia), pacote [`candeia` no npm](https://www.npmjs.com/package/candeia), [demo](https://candeia.lucasrikelmi.dev/exemplo/) e [índice de dados](https://dados.lucasrikelmi.dev). O `demo/nexo/js/geo_core.js` deste repositório é a versão original do motor, mantida só para o playground da página inicial.
 
@@ -16,7 +16,7 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 | `demo/nexo/` | **NEXO**: demo navegável de um sistema de gestão de operações de campo (100% no navegador, dados cifrados, PDFs, mapas KML). Dados fictícios. |
 | `demo/locadora/` | **Locadora**: front-end do projeto Java com a API Spring simulada no navegador, incluindo o teste de concorrência. |
 | `codigo/locadora-api/` | Código-fonte da API (Java 17, Spring Boot 3, JPA, PostgreSQL, testes com JUnit 5 + H2). |
-| `lab/cpu/` | **Simulador RV32**: CPU, cache L1, barramento, DMA e interrupções ciclo a ciclo. Núcleo em `js/core/` (sem DOM), interface em `js/ui/`. |
+| `lab/cpu/` | **Simulador RV32**: CPU, cache L1, barramento, DMA e interrupções ciclo a ciclo. Núcleo em TypeScript em `src/` (sem DOM), compilado para `js/core/`; interface em `js/ui/`. |
 
 ## Rodar localmente
 
@@ -29,8 +29,8 @@ Abra `http://localhost:8000`. As demos e o simulador usam módulos ES e precisam
 ## Testes
 
 ```bash
-# Simulador (Node 20+)
-node --test "lab/cpu/tests/*.test.js"
+# Simulador (Node 22.18+, que executa TypeScript direto)
+cd lab/cpu && npm ci && npm run check && npm test
 
 # API Java
 cd codigo/locadora-api
@@ -44,6 +44,10 @@ DB_PASSWORD=sua-senha ./mvnw spring-boot:run   # DB_URL e DB_USER também podem 
 ```
 
 Os valores monetários passaram de `float` para `BigDecimal` (`numeric(12,2)`). Num banco criado antes dessa mudança, o `ddl-auto=update` do Hibernate não altera o tipo das colunas existentes; recrie o banco de desenvolvimento ou rode um `ALTER TABLE ... TYPE numeric(12,2)` nas colunas de valor.
+
+### Núcleo do simulador
+
+O GitHub Pages publica os arquivos do repositório como estão, então o JavaScript gerado em `lab/cpu/js/core/` também é versionado. Edite só `lab/cpu/src/` e rode `npm run build` antes do commit; o CI recompila e falha se os dois não baterem.
 
 ## Movimento
 

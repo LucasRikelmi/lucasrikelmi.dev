@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assemble, disasm, AsmError } from "../js/core/assembler.js";
-import { Machine, ORIGINAL_CONFIG } from "../js/core/machine.js";
-import { PROGRAMS } from "../js/core/programs.js";
+import { assemble, disasm, AsmError } from "../src/assembler.ts";
+import { Machine, ORIGINAL_CONFIG } from "../src/machine.ts";
+import type { MachineConfig } from "../src/machine.ts";
+import { PROGRAMS } from "../src/programs.ts";
 
-const run = (src, cfg = {}, max = 500000) => {
+const run = (src: string, cfg: Partial<MachineConfig> = {}, max = 500000): Machine => {
   const m = new Machine(cfg);
   m.load(assemble(src));
   m.run(max);
@@ -67,7 +68,7 @@ for (const bytes of [16, 64, 256]) {
     assert.equal(b.cpu.haltReason, "ECALL");
     const src = assemble(PROGRAMS.dma.source(bytes)).labels;
     for (let i = 0; i < bytes; i += 4) {
-      assert.equal(a.ram32(src.get("dst") + i), a.ram32(src.get("src") + i));
+      assert.equal(a.ram32(src.get("dst")! + i), a.ram32(src.get("src")! + i));
       assert.equal(b.ram32(0x800 + i), b.ram32(0x300 + i));
     }
     assert.equal(a.dma.bytesMoved, bytes);
@@ -99,7 +100,7 @@ test("localidade: passo sequencial tem hit rate muito maior que passo 64", () =>
   const bad = run(PROGRAMS.stride.source(64));
   assert.equal(seq.cpu.x[8], 130816);
   assert.equal(bad.cpu.x[8], 130816);
-  const h = (m) => m.dcache.hits / (m.dcache.hits + m.dcache.misses);
+  const h = (m: Machine) => m.dcache.hits / (m.dcache.hits + m.dcache.misses);
   assert.ok(h(seq) > h(bad) + 0.3, `seq=${h(seq)} bad=${h(bad)}`);
 });
 
