@@ -13,19 +13,20 @@
 <link rel="icon" href="/assets/img/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/css/base.css">
+<link rel="stylesheet" href="/assets/css/cidade.css">
 <style>
-  body { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 1rem; }
-  h1 { font: italic 400 clamp(4rem, 14vw, 8rem)/1 var(--serif); color: var(--accent); margin-bottom: .75rem; }
-  p { color: var(--muted); margin-bottom: 1.5rem; }
+  main { min-height: 100svh; display: grid; align-content: center; justify-items: start; padding: 2rem var(--margem); background: linear-gradient(var(--linha) 1px, transparent 1px) 0 0 / 100% 5rem, linear-gradient(90deg, var(--linha) 1px, transparent 1px) 0 0 / 5rem 100%, var(--lote); }
+  .lote { background: var(--folha); border: 1px solid var(--linha); border-radius: 6px; padding: clamp(1.5rem, 5vw, 3.5rem); max-width: 44rem; }
+  p { margin: 1.2rem 0 1.8rem; color: var(--tinta-2); font-size: 1.15rem; }
 </style>
 </head>
 <body>
   <main>
-    <h1>404</h1>
-    <p>Essa página não existe (ou mudou de lugar).</p>
-    <a class="btn primary" href="/">Voltar ao portfólio <span class="arr" aria-hidden="true">→</span></a>
+    <div class="lote">
+      <h1>Esse endereço não existe.</h1>
+      <p>Erro 404: a página não está neste mapa, ou mudou de lugar.</p>
+      <a class="botao" href="/">Voltar à praça central</a>
+    </div>
   </main>
 </body>
 </html>

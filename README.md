@@ -10,7 +10,9 @@ O projeto principal apresentado aqui, o **Candeia** (geocodificação de endere�
 | Caminho | O que é |
 |---|---|
 | `index.html` | Página do portfólio |
-| `assets/css/base.css` | Tokens de cor (claro/escuro) e de movimento, tipografia em `rem`, seletor de tema e efeitos compartilhados |
+| `assets/css/cidade.css` | Folha da página inicial e do 404: cores (claro/escuro), tipografia e painéis |
+| `assets/js/cidade.js` | Mapa da cidade em canvas: câmera presa à rolagem, cenas das quadras, passeio automático e medição do DMA |
+| `assets/css/base.css` | Folha do simulador (`lab/cpu/`): tokens de cor (claro/escuro) e de movimento, tipografia em `rem`, seletor de tema e efeitos compartilhados |
 | `assets/js/site.js` | Tema (sistema / claro / escuro), menu mobile, holofote no hover e revelação ao rolar |
 | `assets/js/geo-playground.js` | Playground que roda o `demo/nexo/js/geo_core.js` sobre a cidade fictícia de `assets/js/geo-town.js` |
 | `demo/nexo/` | **NEXO**: demo navegável de um sistema de gestão de operações de campo (100% no navegador, dados cifrados, PDFs, mapas KML). Dados fictícios. |
