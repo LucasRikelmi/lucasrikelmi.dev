@@ -1,0 +1,182 @@
+/* Faixas de ferramentas */
+.ir button,
+.fechar,
+.para {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0.45rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+  cursor: pointer;
+}
+#stack {
+  background: var(--b1);
+  color: var(--t1);
+  padding: 5.5rem 0 5rem;
+  overflow: hidden;
+}
+.scab {
+  padding: 0 var(--m);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.esteira {
+  position: relative;
+  overflow: hidden;
+  padding: 1.1rem 0;
+}
+.esteira:nth-of-type(odd) {
+  background: var(--fx);
+  color: var(--fxt);
+}
+.esteira h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.esteira ul,
+.trilho {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+}
+.trilho {
+  width: max-content;
+  touch-action: pan-y;
+  cursor: grab;
+  will-change: transform;
+}
+.esteira li {
+  display: flex;
+  flex: none;
+}
+.esteira ul {
+  flex: none;
+}
+.esteira button {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  background: none;
+  border: 0;
+  color: inherit;
+  white-space: nowrap;
+  padding: 0.1em 0.55em;
+  font:
+    800 clamp(2.4rem, 5vw, 4.8rem)/1 Archivo,
+    sans-serif;
+  font-stretch: 62%;
+  cursor: inherit;
+  transition: opacity 0.3s;
+  user-select: none;
+  font-size: clamp(2.8rem, 5.6vw, 5.4rem);
+}
+.esteira .ic {
+  width: 0.82em;
+  height: 0.82em;
+}
+.escolhendo .esteira button {
+  opacity: 0.3;
+}
+.escolhendo .esteira .eu button {
+  opacity: 1;
+}
+.lista .esteira {
+  padding: 1.4rem var(--m);
+}
+.lista .esteira h3 {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  margin-bottom: 0.8rem;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 900;
+  font-stretch: 75%;
+}
+.lista .trilho {
+  width: auto;
+  transform: none !important;
+}
+.lista .esteira ul {
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  gap: 0.3rem;
+}
+.lista .copia {
+  display: none;
+}
+.lista .esteira button {
+  padding: 0.2em 0.5em 0.2em 0;
+  font-size: clamp(1.85rem, 3.4vw, 3.2rem);
+}
+.onde {
+  min-height: 3.4rem;
+  padding: 1.1rem var(--m) 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.parado .palco {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+.parado .tela {
+  display: none;
+}
+.parado .falas {
+  position: static;
+  overflow: visible;
+  padding-top: var(--topo);
+}
+.parado article {
+  position: static;
+  visibility: visible;
+  pointer-events: auto;
+  display: block;
+  padding: 2.5rem var(--m);
+  transition: none;
+}
+.parado article > * {
+  transform: none !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+.parado article canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 420px;
+  margin-bottom: 1.4rem;
+}
+.parado article.claro {
+  color: #1d1533;
+}
+.parado .cima {
+  background: var(--b1);
+  color: var(--t1);
+}
+.parado .prox {
+  display: none;
+}
+.parado .fita {
+  display: none;
+}
+.parado .cima nav a::after,
+.parado .ico {
+  transition: none;
+}
+.parado .lista6 a::before {
+  transition: none;
+}

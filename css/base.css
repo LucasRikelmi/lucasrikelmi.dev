@@ -1,0 +1,137 @@
+/* Cores por tema, tipografia e controles comuns */
+@font-face {
+  font-family: Archivo;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url(../fontes/archivo.woff2) format("woff2");
+}
+@font-face {
+  font-family: Mao;
+  font-display: swap;
+  src: url(../fontes/reenie-beanie.woff2) format("woff2");
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: thin;
+}
+:root {
+  --mesa: #1a132e;
+  --letra: #fdfcff;
+  --sol: #ffc02e;
+  --tinta: #1d1533;
+  --topo: 56px;
+  --m: 20px;
+  --b1: #1a132e;
+  --t1: #fdfcff;
+  --fx: #b79df5;
+  --fxt: #1d1533;
+  --b2: #e6defb;
+  --t2: #1d1533;
+  --l2: #a88fe6;
+  --s2: #544a6e;
+  --b3: #3b2776;
+  --t3: #fdfcff;
+  --papel: #fdfcff;
+  --roxo: #6436cc;
+  color-scheme: dark;
+  --acao: var(--sol);
+  --acaot: #1d1533;
+}
+:root[data-t="light"] {
+  --t1: #1d1533;
+  --fxt: #fdfcff;
+  --b2: #fdfcff;
+  --t3: #1d1533;
+  color-scheme: light;
+  --b1: #e3f0ea;
+  --fx: #1f6b52;
+  --l2: #d6c9f7;
+  --b3: #cfe0fb;
+  --acao: #6436cc;
+  --acaot: #fdfcff;
+}
+:root[data-t="candeia"] {
+  --sol: #ffb52e;
+  --b1: #1d1208;
+  --t1: #ffe6b8;
+  --fx: #e0a040;
+  --fxt: #231405;
+  --b2: #2a1a0c;
+  --t2: #ffe6b8;
+  --l2: #6b4720;
+  --s2: #d3a765;
+  --b3: #3a2411;
+  --t3: #ffe6b8;
+  --papel: #ffe6b8;
+  --roxo: #9a4d08;
+}
+body {
+  background: var(--b1);
+  color: var(--t1);
+  font:
+    500 1rem/1.5 Archivo,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+:focus-visible {
+  outline: 3px solid var(--acao);
+  outline-offset: 3px;
+}
+h1,
+h2 {
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.94;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.ir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.3rem;
+  font-weight: 700;
+}
+.ir a,
+.ir button {
+  padding: 0.45rem 0;
+}
+.ir a:first-child {
+  text-decoration-color: var(--acao);
+  text-decoration-thickness: 3px;
+}
+.claro .ir a:first-child {
+  text-decoration-color: var(--roxo);
+}
+.fora {
+  padding: 0 var(--m);
+  max-width: 60ch;
+  opacity: 0.82;
+}
+:root:not([data-t="light"]):not([data-t="candeia"]) {
+  --b2: #efe9fd;
+  --l2: #b9a5ee;
+  --b3: #0f2f5c;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  :root {
+    --topo: 68px;
+    --m: clamp(32px, 4.4vw, 72px);
+  }
+}
+#stack h2,
+#experiencia h2,
+.cv h2 {
+  font-size: clamp(3rem, 8vw, 6.4rem);
+}
