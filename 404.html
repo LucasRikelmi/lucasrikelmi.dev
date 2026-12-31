@@ -176,29 +176,79 @@
     const lugar = TENTATIVAS[tentativa++];
     if (lugar) {
       busca.style.transform = `translate(${lugar[0]}px,${lugar[1]}px)`;
-      bilhete.textContent = lugar[2];
+      bilhete.textContent = lembrete = lugar[2];
+      if (!perdido) lembrete = "";
       return;
     }
     document.querySelector(".cena").classList.add("achou");
     bilhete.textContent = "achei foi um pequi";
+    lembrete = perdido ? bilhete.textContent : "";
     busca.setAttribute("tabindex", "-1");
     busca.setAttribute("aria-hidden", "true");
     busca.blur();
   });
-  // buzina: o carro perde a paciência, dá uma volta correndo e volta ao normal
-  let calma = 0;
-  aperta(carro, () => {
-    const volta = carro.getAnimations()[0];
-    const anterior = bilhete.dataset.antes || bilhete.textContent;
-    bilhete.dataset.antes = anterior;
-    bilhete.textContent = "calma, tô indo";
-    if (volta) volta.playbackRate = 4;
+  // buzina: o carro perde a paciência, dá uma volta correndo e volta ao normal. Na quinta, sai da
+  // rotatória, entra na Rua Sem Saída e volta de ré
+  const SAIDA = 0.69;
+  let calma = 0, buzinas = 0, perdido = false, lembrete = "";
+  const avisa = (recado, tempo) => {
+    if (!lembrete) lembrete = bilhete.textContent;
+    bilhete.textContent = recado;
     clearTimeout(calma);
-    calma = setTimeout(() => {
-      if (volta) volta.playbackRate = 1;
-      if (bilhete.textContent === "calma, tô indo") bilhete.textContent = anterior;
-      delete bilhete.dataset.antes;
-    }, 2600);
+    if (tempo)
+      calma = setTimeout(() => {
+        if (bilhete.textContent === recado) bilhete.textContent = lembrete;
+        lembrete = "";
+        const volta = carro.getAnimations()[0];
+        if (volta && !perdido) volta.playbackRate = 1;
+      }, tempo);
+  };
+  const seguePor = (de, ate, tempo, curva) =>
+    carro.animate({ offsetDistance: [de, ate] }, { duration: tempo, easing: curva, fill: "forwards" });
+  async function semSaida(volta) {
+    perdido = true;
+    avisa("chega, vou por aqui");
+    // acelera até a altura da avenida e larga a rotatória ali
+    const onde = () => volta.effect.getComputedTiming().progress;
+    volta.playbackRate = 5;
+    await new Promise((pronto) => {
+      let antes = onde();
+      const espera = () => {
+        const agora = onde();
+        if (antes <= SAIDA && agora >= SAIDA && agora - antes < 0.5) pronto();
+        else { antes = agora; requestAnimationFrame(espera); }
+      };
+      espera();
+    });
+    volta.pause();
+    const anel = document.getElementById("nome0"),
+      total = anel.getTotalLength(),
+      a = anel.getPointAtLength(total * SAIDA),
+      b = anel.getPointAtLength(total * SAIDA + 1),
+      x = a.x + (b.x - a.x) * 32, y = a.y + (b.y - a.y) * 32;
+    carro.style.offsetPath = `path("M${a.x} ${a.y}C${x} ${y} 428 350 382 350H176C132 350 134 344 158 310L272 148")`;
+    const ida = seguePor("0%", "100%", 2300, "cubic-bezier(.4, 0, .3, 1)");
+    await ida.finished;
+    avisa("era sem saída mesmo");
+    await new Promise((f) => setTimeout(f, 1100));
+    // de trás para frente no mesmo caminho: a frente do carro não vira, então ele volta de ré
+    const re = seguePor("100%", "0%", 3400, "cubic-bezier(.45, 0, .4, 1)");
+    await re.finished;
+    carro.style.offsetPath = "";
+    volta.currentTime = volta.effect.getTiming().duration * SAIDA;
+    ida.cancel();
+    re.cancel();
+    volta.playbackRate = 1;
+    volta.play();
+    perdido = false;
+    avisa("era sem saída mesmo", 1800);
+  }
+  aperta(carro, () => {
+    if (perdido) return;
+    const volta = carro.getAnimations()[0];
+    if (++buzinas % 5 === 0 && volta) return semSaida(volta);
+    avisa("calma, tô indo", 2600);
+    if (volta) volta.playbackRate = 4;
   });
   // as camadas do mapa se afastam conforme o ponteiro
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
