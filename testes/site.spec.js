@@ -149,3 +149,16 @@ test("quem insiste no pino da página de erro acha o pequi", async ({ page }) =>
   await expect(page.locator("#bilhete")).toHaveText("achei foi um pequi");
   await expect(page.locator(".cena")).toHaveClass(/achou/);
 });
+
+test("a luz de candeia escolhida em outra página do domínio vale aqui", async ({ page, context }) => {
+  const url = "http://localhost";
+  await context.addCookies([
+    { name: "tema", value: "dark", url },
+    { name: "candeia", value: "1", url },
+  ]);
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-t", "candeia");
+  await context.clearCookies({ name: "candeia" });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-t", "dark");
+});

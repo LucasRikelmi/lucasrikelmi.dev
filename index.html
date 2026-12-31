@@ -25,9 +25,9 @@
   (() => {
     let tema = null;
     try { tema = localStorage.getItem("tema"); } catch {}
-    // o cookie vale para os subdomínios, que não têm a luz de candeia e a recebem como escuro
+    // o cookie vale para os subdomínios; a luz de candeia vai num cookie à parte, com "dark" neste
     const cookie = (document.cookie.match(/(?:^|; )tema=(light|dark|system)/) || [])[1];
-    if (cookie && !(tema === "candeia" && cookie === "dark")) tema = cookie;
+    if (cookie) tema = cookie === "dark" && /(?:^|; )candeia=1/.test(document.cookie) ? "candeia" : cookie;
     if (!["light", "dark", "candeia"].includes(tema)) tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     document.documentElement.dataset.t = tema;
   })();
