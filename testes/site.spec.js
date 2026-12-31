@@ -66,17 +66,19 @@ test("o PDF acompanha o idioma da folha", async ({ page }) => {
   await expect(pdf).toHaveAttribute("href", /Rikelmi_EN\.pdf$/);
 });
 
-test("o WhatsApp só abre depois que o postal se fecha", async ({ page }) => {
-  await page.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
+test("o WhatsApp só abre depois que o postal se fecha", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await abre(page);
   await page.locator("#cid").fill("aparecida de goi");
   await page.locator("#sug li").first().click();
   await page.locator("#msg").fill("Olá & até logo");
   await page.locator("#zap").click();
   await page.waitForTimeout(900);
+  expect(context.pages()).toHaveLength(1);
+  const guia = await context.waitForEvent("page");
+  await guia.waitForURL(/wa\.me/);
   expect(page.url()).not.toContain("wa.me");
-  await page.waitForURL(/wa\.me/);
-  const texto = new URL(page.url()).searchParams.get("text");
+  const texto = new URL(guia.url()).searchParams.get("text");
   expect(texto).toContain("Aparecida de Goiânia (GO)");
   expect(texto).toContain("Olá & até logo");
 });
@@ -172,4 +174,28 @@ test("na quinta buzina o carro da página de erro entra na Rua Sem Saída e volt
   await expect(bilhete).toHaveText("era sem saída mesmo", { timeout: 8000 });
   await expect(bilhete).toHaveText("era por aqui...", { timeout: 12000 });
   expect(await page.locator(".carro").evaluate((c) => c.getAnimations()[0].playbackRate)).toBe(1);
+});
+
+test("quem vai a uma demonstração e volta continua de onde parou", async ({ page }) => {
+  await page.route("http://lucasrikelmi.github.io/**", (r) =>
+    r.fulfill({ contentType: "text/html", body: '<a href="http://localhost:8000/">Voltar</a>' }),
+  );
+  await abre(page);
+  await vaiParaCena(page, 8);
+  await page.waitForTimeout(500);
+  const antes = await page.evaluate(() => scrollY);
+  // http, como o servidor de teste: de https para http o navegador não conta de onde a pessoa veio
+  await page.goto("http://lucasrikelmi.github.io/demonstracao/");
+  await page.getByText("Voltar").click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(antes, -1);
+  await expect(page.locator("article.on")).toHaveAttribute("data-c", "locadora");
+});
+
+test("GitHub e LinkedIn abrem em outra guia, as demonstrações na mesma", async ({ page }) => {
+  await abre(page);
+  const destinos = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href^="http"]')].map((a) => [a.hostname, a.target]),
+  );
+  for (const [site, guia] of destinos)
+    expect(guia, site).toBe(/github\.com|linkedin/.test(site) ? "_blank" : "");
 });

@@ -1,6 +1,7 @@
 // Ponto de entrada. A ordem importa: o tema repinta o palco e o postal, então os dois já precisam existir
 import { iniciaRolagem } from "./interface/rolagem.js";
 import { iniciaViagem } from "./interface/viagem.js";
+import { iniciaVolta } from "./interface/volta.js";
 import { iniciaPonteiro } from "./interface/ponteiro.js";
 import { iniciaAposta } from "./interface/aposta.js";
 import { iniciaDetalhes } from "./interface/detalhes.js";
@@ -17,6 +18,7 @@ import { semMovimento } from "./nucleo/palco.js";
 
 iniciaRolagem();
 iniciaViagem();
+iniciaVolta();
 iniciaPonteiro();
 iniciaAposta();
 iniciaDetalhes();

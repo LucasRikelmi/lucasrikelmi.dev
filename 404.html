@@ -47,6 +47,7 @@
   #busca { transition: transform .7s cubic-bezier(.3, 1.25, .5, 1), opacity .3s; }
   .carro:focus-visible > circle, #busca:focus-visible > circle { stroke: var(--roxo); stroke-width: 6; }
   #pequi { transform: scale(0) rotate(-540deg); transition: transform 1.1s cubic-bezier(.2, 1.3, .4, 1); }
+  .mapa .bi { fill: var(--roxo); pointer-events: none; }
   .achou #pequi { transform: none; }
   .achou #busca { opacity: 0; pointer-events: none; }
   .achou .zero { opacity: 0; }
@@ -187,7 +188,7 @@
     busca.setAttribute("aria-hidden", "true");
     busca.blur();
   });
-  // buzina: o carro perde a paciência, dá uma volta correndo e volta ao normal. Na quinta, sai da
+  // buzina: o carro freia, responde e segue. Na quinta, sai da
   // rotatória, entra na Rua Sem Saída e volta de ré
   const SAIDA = 0.69;
   let calma = 0, buzinas = 0, perdido = false, lembrete = "";
@@ -243,13 +244,31 @@
     perdido = false;
     avisa("era sem saída mesmo", 1800);
   }
+  const RECADOS = ["calma, tô indo", "já ouvi, já ouvi", "buzinar não ajuda", "mais uma e eu saio"];
   aperta(carro, () => {
     if (perdido) return;
     const volta = carro.getAnimations()[0];
-    if (++buzinas % 5 === 0 && volta) return semSaida(volta);
-    avisa("calma, tô indo", 2600);
-    if (volta) volta.playbackRate = 4;
+    const vez = buzinas++ % 5;
+    if (vez === 4 && volta) return semSaida(volta);
+    avisa(RECADOS[vez % 4], 3200);
+    // freia para olhar feio: parado, é fácil buzinar de novo
+    if (volta) volta.playbackRate = 0.12;
+    carro.firstElementChild.nextElementSibling.animate(
+      { transform: ["scale(.42)", "scale(.5) rotate(5deg)", "scale(.46) rotate(-5deg)", "scale(.42)"] },
+      { duration: 360, easing: "ease-out" },
+    );
+    const bi = bibi.cloneNode(true);
+    carro.parentNode.append(bi);
+    const c = carro.getBoundingClientRect(), m = carro.closest("svg").getScreenCTM().inverse(),
+      o = new DOMPoint(c.x + c.width / 2, c.y + c.height / 2).matrixTransform(m);
+    bi.setAttribute("transform", `translate(${o.x} ${o.y - 62})`);
+    bi.firstElementChild
+      .animate({ opacity: [0, 1, 1, 0], transform: ["translateY(14px)", "none", "none", "translateY(-16px)"] }, 1000)
+      .finished.then(() => bi.remove());
   });
+  const bibi = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  bibi.setAttribute("aria-hidden", "true");
+  bibi.innerHTML = '<text class="mao bi">bi bi!</text>';
   // as camadas do mapa se afastam conforme o ponteiro
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const cena = document.querySelector(".cena");
