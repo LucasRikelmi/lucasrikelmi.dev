@@ -1,0 +1,31 @@
+// Ponto de entrada. A ordem importa: o tema repinta o palco e o postal, então os dois já precisam existir
+import { iniciaRolagem } from "./interface/rolagem.js";
+import { iniciaViagem } from "./interface/viagem.js";
+import { iniciaPonteiro } from "./interface/ponteiro.js";
+import { iniciaAposta } from "./interface/aposta.js";
+import { iniciaDetalhes } from "./interface/detalhes.js";
+import { iniciaCidades } from "./contato/cidades.js";
+import { iniciaPostal } from "./contato/postal.js";
+import { iniciaEnvio } from "./contato/envio.js";
+import { iniciaAssunto } from "./contato/assunto.js";
+import { iniciaTema } from "./interface/tema.js";
+import { iniciaVaral } from "./curriculo/varal.js";
+import { iniciaCurriculo } from "./curriculo/leitor.js";
+import { iniciaMenu } from "./interface/menu.js";
+import { esteiras } from "./stack/esteiras.js";
+import { semMovimento } from "./nucleo/palco.js";
+
+iniciaRolagem();
+iniciaViagem();
+iniciaPonteiro();
+iniciaAposta();
+iniciaDetalhes();
+iniciaCidades();
+iniciaPostal();
+iniciaEnvio();
+iniciaAssunto();
+iniciaTema();
+iniciaVaral();
+iniciaCurriculo();
+iniciaMenu();
+esteiras(document.getElementById("stack"), semMovimento);

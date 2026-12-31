@@ -1,0 +1,44 @@
+/* Janela "Por dentro" */
+dialog {
+  margin: auto;
+  border: 0;
+  padding: 1.6rem;
+  width: min(720px, calc(100vw - 24px));
+  max-height: 86dvh;
+  overflow: auto;
+  background: #f8f5fd;
+  color: #1d1533;
+  color-scheme: light;
+}
+dialog::backdrop {
+  background: rgba(20, 10, 40, 0.7);
+}
+dialog h3 {
+  font-size: 2.4rem;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 1;
+}
+dialog ul {
+  padding: 0;
+  list-style: none;
+  margin: 1rem 0;
+}
+dialog li {
+  padding: 0.75rem 0;
+  border-top: 1px solid #cbb8ec;
+}
+dialog pre {
+  background: #1d1533;
+  color: #f8f5fd;
+  padding: 1rem;
+  overflow-x: auto;
+  font:
+    0.82rem/1.55 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+dialog .fechar {
+  margin-top: 0.8rem;
+}

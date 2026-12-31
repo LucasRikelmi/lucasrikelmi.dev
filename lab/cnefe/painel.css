@@ -1,5 +1,5 @@
 /* Brasil aceso. Cores e regras do estilo "Estrada à noite", com outra cena: o país visto de cima. */
-@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 80% 118%; font-display: swap; src: url("../../assets/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 80% 118%; font-display: swap; src: url("../../fontes/archivo.woff2") format("woff2"); }
 :root {
   color-scheme: dark;
   --fundo: #0c1524; --painel: #121e32; --interno: #1a2942; --texto: #e9f0fa; --texto2: #9db0cb; --borda: #22334f;

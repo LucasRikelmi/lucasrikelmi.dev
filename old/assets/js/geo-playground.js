@@ -37,7 +37,7 @@
 
   async function boot() {
     try {
-      await load("demo/nexo/js/geo_core.js");
+      await load("/demo/nexo/js/geo_core.js");
       await load("assets/js/geo-town.js");
     } catch (err) {
       $(".geo-steps").innerHTML = `<p class="geo-err">${esc(err.message)}</p>`;

@@ -1,0 +1,437 @@
+/* Varal de papéis e linha do tempo */
+#curriculo {
+  background: var(--b2);
+  color: var(--t2);
+  padding: 5.5rem 0;
+}
+.excab p {
+  margin-top: 0.8rem;
+  font-size: 1.1rem;
+  max-width: 32em;
+}
+.varal {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 1.4rem calc(var(--m) * -1) 0;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.varal::-webkit-scrollbar {
+  display: none;
+}
+.fio {
+  position: relative;
+  display: flex;
+  gap: 26px;
+  width: max-content;
+  min-width: 100%;
+  padding: 16px var(--m) 40px;
+  justify-content: space-between;
+}
+.corda {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 100%;
+  height: 34px;
+  overflow: visible;
+  color: var(--s2);
+}
+.papel {
+  position: relative;
+  flex: none;
+  width: 148px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  transform-origin: 50% 4px;
+  margin-top: var(--y);
+  transform: rotate(calc(var(--r) + var(--v, 0deg)));
+  transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.papel svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(5px 7px 0 rgba(30, 15, 60, 0.22));
+  transition:
+    opacity 0.25s,
+    transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transform-origin: 50% 0;
+}
+.papel::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -13px;
+  width: 11px;
+  height: 32px;
+  margin-left: -5px;
+  background: linear-gradient(90deg, #c98f35 46%, #7d5213 46% 54%, #e0aa50 54%);
+  border-radius: 2px;
+}
+.papel:nth-of-type(1) {
+  --y: 2px;
+  --r: -2deg;
+}
+.papel:nth-of-type(2) {
+  --y: 13px;
+  --r: 2.4deg;
+  width: 128px;
+}
+.papel:nth-of-type(3) {
+  --y: 17px;
+  --r: -1deg;
+}
+.papel:nth-of-type(4) {
+  --y: 13px;
+  --r: 1.6deg;
+}
+.papel:nth-of-type(5) {
+  --y: 2px;
+  --r: -2.6deg;
+}
+.papel[aria-pressed="true"] {
+  --r: 0deg;
+}
+.papel[aria-pressed="true"] svg {
+  transform: scale(1.09);
+}
+.papel[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -31px;
+  height: 4px;
+  background: var(--sol);
+}
+:root[data-t="light"] .papel[aria-pressed="true"]::after,
+:root[data-t="dark"] .papel[aria-pressed="true"]::after {
+  background: var(--roxo);
+}
+.papel.ainda svg {
+  opacity: 0.16;
+  transform: translateY(-10px) scaleY(0.92);
+  filter: none;
+}
+.papel.caiu {
+  animation: pende 1.5s cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+@keyframes pende {
+  0% {
+    transform: rotate(calc(var(--r) - 13deg)) translateY(-14px);
+  }
+  22% {
+    transform: rotate(calc(var(--r) + 9deg));
+  }
+  45% {
+    transform: rotate(calc(var(--r) - 6deg));
+  }
+  68% {
+    transform: rotate(calc(var(--r) + 3deg));
+  }
+  86% {
+    transform: rotate(calc(var(--r) - 1.2deg));
+  }
+}
+.papel .pp {
+  fill: #fdfcff;
+}
+:root[data-t="light"] .papel .pp:first-child {
+  stroke: #c9b8f3;
+  stroke-width: 1.5;
+}
+.papel .rx {
+  fill: var(--roxo);
+}
+.papel .tt {
+  fill: #1d1533;
+}
+.papel .am {
+  fill: var(--sol);
+}
+.papel .fu {
+  fill: var(--b2);
+}
+.papel .do {
+  fill: #c9b8f3;
+}
+.papel .ln {
+  fill: none;
+  stroke: #b9a9e2;
+  stroke-width: 3;
+}
+.papel .qu {
+  fill: none;
+  stroke: #1d1533;
+  stroke-width: 3;
+}
+.papel .tr {
+  fill: none;
+  stroke: #1d1533;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.papel .es {
+  fill: none;
+  stroke: #a99bd0;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.papel .ck {
+  fill: none;
+  stroke: var(--roxo);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.papel text {
+  font-family: Archivo;
+  font-weight: 900;
+  font-stretch: 62%;
+}
+.papel .cl {
+  fill: #fdfcff;
+}
+.papel .ti {
+  fill: #1d1533;
+}
+.papel .mm {
+  font-family: Mao;
+  font-weight: 400;
+  fill: #3b2776;
+}
+:root[data-t="candeia"] .papel .pp {
+  fill: #ffe6b8;
+}
+:root[data-t="candeia"] .papel :is(.cl) {
+  fill: #ffe6b8;
+}
+:root[data-t="candeia"] .papel .ln {
+  stroke: #c99a58;
+}
+:root[data-t="candeia"] .papel .do {
+  fill: #d9b478;
+}
+:root[data-t="candeia"] .papel .mm {
+  fill: #6b3204;
+}
+:root[data-t="candeia"] .papel .tt {
+  fill: #2a1605;
+}
+.linha {
+  margin-top: 0.6rem;
+}
+.mes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.9rem;
+  min-height: 3.2rem;
+}
+.mes b {
+  font-weight: 900;
+  font-stretch: 62%;
+  font-size: 2.3rem;
+  line-height: 1;
+  min-width: 4.4em;
+}
+.mes span {
+  font-weight: 600;
+}
+.regua {
+  position: relative;
+  height: 92px;
+  margin-top: 0.5rem;
+}
+.barras i {
+  position: absolute;
+  height: 12px;
+  background: var(--l2);
+  transition: background 0.2s;
+}
+.barras i.eu {
+  background: var(--roxo);
+}
+:root[data-t="candeia"] .barras i.eu {
+  background: var(--sol);
+}
+.barras i.vem {
+  background: repeating-linear-gradient(115deg, var(--l2) 0 3px, transparent 3px 8px);
+}
+.regua input {
+  position: absolute;
+  top: -4px;
+  left: -18px;
+  height: 100px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.regua input::-webkit-slider-runnable-track {
+  height: 100px;
+  background: none;
+}
+.regua input::-moz-range-track {
+  height: 100px;
+  background: none;
+}
+.regua input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 36px;
+  height: 100px;
+  border: 0;
+  background:
+    radial-gradient(circle at 50% 87px, var(--acao) 0 10px, var(--t2) 10.5px 12.5px, transparent 13px),
+    linear-gradient(var(--t2), var(--t2)) 50% 0/3px 78px no-repeat;
+}
+.regua input::-moz-range-thumb {
+  width: 36px;
+  height: 100px;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 87px, var(--acao) 0 10px, var(--t2) 10.5px 12.5px, transparent 13px),
+    linear-gradient(var(--t2), var(--t2)) 50% 0/3px 78px no-repeat;
+}
+.anos {
+  position: relative;
+  height: 1.7rem;
+  border-top: 2px solid currentColor;
+  font-weight: 600;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.anos span {
+  position: absolute;
+  padding: 0.25rem 0 0 0.35rem;
+}
+.anos span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 9px;
+  width: 2px;
+  background: currentColor;
+}
+.fichas {
+  display: grid;
+  margin-top: 1.6rem;
+}
+.fichas > div {
+  grid-area: 1/1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.2s,
+    transform 0.35s;
+}
+.fichas > .on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.fichas h3 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 1;
+}
+.fichas .q {
+  font-weight: 600;
+  color: var(--s2);
+  margin: 0.45rem 0 0.7rem;
+}
+.fichas p {
+  font-size: 1.08rem;
+  max-width: 42em;
+  text-wrap: pretty;
+}
+.fichas p + p {
+  margin-top: 0.6rem;
+}
+.parado .papel,
+.parado .papel svg,
+.parado .fichas > div {
+  transition: none;
+  animation: none;
+}
+.papel .ama {
+  fill: none;
+  stroke: var(--sol);
+  stroke-width: 4;
+}
+@media (min-width: 900px) {
+  #curriculo {
+    padding: 8rem 0;
+  }
+  .papel {
+    width: 186px;
+  }
+  .papel:nth-of-type(2) {
+    width: 162px;
+  }
+  .varal {
+    margin: 2rem 0 0;
+    overflow: visible;
+  }
+  .fio {
+    padding: 16px 24px 48px;
+  }
+  .corda {
+    height: 40px;
+  }
+  .fichas {
+    margin-left: 0;
+    margin-top: 0.7rem;
+  }
+  .exp {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 0 4rem;
+  }
+  .excab,
+  .varal {
+    grid-column: 1/-1;
+  }
+  .excab {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 3rem;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .excab p {
+    max-width: 24em;
+  }
+  .linha {
+    order: 2;
+  }
+}
+@media (max-width: 899px) {
+  .mes span {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .varal {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+
+/* esta seção é clara no tema escuro, e o amarelo some nela */
+:root:not([data-t="light"]):not([data-t="candeia"]) #curriculo {
+  --acao: var(--roxo);
+  --acaot: #fdfcff;
+}

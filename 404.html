@@ -3,29 +3,222 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Página não encontrada | Lucas Rikelmi</title>
 <meta name="robots" content="noindex">
-<script>(function(){var r=document.documentElement;try{var c=document.cookie.match(/(?:^|; )tema=(light|dark|system)/);var t=c?c[1]:localStorage.getItem("tema");if(t==="light"||t==="dark")r.dataset.theme=t}catch(e){}})();</script>
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/img/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="/assets/img/favicon-48.png" type="image/png" sizes="48x48">
-<link rel="icon" href="/assets/img/favicon-96.png" type="image/png" sizes="96x96">
-<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/fonts/fonts.css">
-<link rel="stylesheet" href="/assets/css/base.css">
+<title>Endereço não encontrado | Lucas Rikelmi</title>
+<script>
+  // a página é servida em qualquer caminho: os arquivos partem da raiz do site, seja qual for o domínio
+  const raiz = location.hostname.endsWith("github.io") ? "/portfolio/" : "/";
+  let tema = null;
+  try { tema = localStorage.getItem("tema"); } catch {}
+  const cookie = (document.cookie.match(/(?:^|; )tema=(light|dark|system)/) || [])[1];
+  if (cookie && !(tema === "candeia" && cookie === "dark")) tema = cookie;
+  if (!["light", "dark", "candeia"].includes(tema)) tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.t = tema;
+  for (const [nome, arquivo, opcoes] of [
+    ["Archivo", "archivo", { weight: "100 900", stretch: "62% 125%" }],
+    ["Mao", "reenie-beanie", {}],
+  ])
+    new FontFace(nome, `url(${raiz}fontes/${arquivo}.woff2)`, opcoes).load().then((f) => document.fonts.add(f), () => {});
+</script>
 <style>
-  body { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 1rem; }
-  h1 { font: italic 400 clamp(4rem, 14vw, 8rem)/1 var(--serif); color: var(--accent); margin-bottom: .75rem; }
-  p { color: var(--muted); margin-bottom: 1.5rem; }
+  :root {
+    color-scheme: dark; --mesa: #2b1d4e; --letra: #fdfcff; --acao: #ffc02e; --acaot: #1d1533; --sombra: rgba(8, 4, 20, .4);
+    --mapa: #e4dafb; --mapa2: #d9ccf8; --rua: #fdfcff; --quadra: #c3b0f0; --roxo: #6436cc; --verde: #bfe3d0; --sol: #ffc02e; --tinta: #1d1533;
+  }
+  :root[data-t="light"] { color-scheme: light; --mesa: #fbe7b4; --letra: #1d1533; --acao: #6436cc; --acaot: #fdfcff; --sombra: rgba(40, 20, 90, .22); }
+  :root[data-t="candeia"] {
+    --mesa: #3a2411; --letra: #ffe6b8; --acao: #ffb52e;
+    --mapa: #e9c78c; --mapa2: #ddb876; --rua: #ffeccb; --quadra: #c0935a; --roxo: #8a4308; --verde: #c9bd74; --sol: #ffb52e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: clamp(1rem, 3vh, 2rem);
+    padding: 1.4rem clamp(16px, 4vw, 64px); background: var(--mesa); color: var(--letra);
+    font: 500 1.05rem/1.5 Archivo, system-ui, sans-serif; overflow-x: clip;
+  }
+  .cena { position: relative; width: min(100%, 940px, 96svh); }
+  svg.mapa { display: block; width: 100%; height: auto; overflow: visible; }
+  .mapa text { font: 700 19px Archivo, system-ui, sans-serif; fill: var(--roxo); text-anchor: middle; }
+  .mapa .mao { font: 400 46px Mao, cursive; fill: var(--tinta); }
+  .camada { transform: translate(calc(var(--x, 0) * var(--d) * 1px), calc(var(--y, 0) * var(--d) * 1px)); }
+  .carro { offset-path: path("M600 130C700 130 748 205 748 315S700 500 600 500 452 425 452 315 500 130 600 130Z"); offset-rotate: auto; offset-distance: 12%; animation: volta 11s linear infinite; }
+  .pino { transform-box: fill-box; transform-origin: 50% 100%; animation: procura 3.4s cubic-bezier(.3, 0, .3, 1) infinite; }
+  .carro, #busca { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  #busca { transition: transform .7s cubic-bezier(.3, 1.25, .5, 1), opacity .3s; }
+  .carro:focus-visible > circle, #busca:focus-visible > circle { stroke: var(--roxo); stroke-width: 6; }
+  #pequi { transform: scale(0) rotate(-540deg); transition: transform 1.1s cubic-bezier(.2, 1.3, .4, 1); }
+  .achou #pequi { transform: none; }
+  .achou #busca { opacity: 0; pointer-events: none; }
+  .achou .zero { opacity: 0; }
+  @keyframes volta { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  @keyframes procura { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-13deg); } 82% { transform: rotate(11deg); } 92% { transform: rotate(-5deg); } }
+  .texto { width: min(100%, 940px); display: grid; gap: .9rem 3rem; }
+  h1 { font-size: clamp(2.3rem, 6vw, 4.1rem); font-weight: 900; font-stretch: 62%; line-height: .94; text-wrap: balance; }
+  p { max-width: 34em; }
+  #pedido { font-weight: 700; overflow-wrap: anywhere; }
+  .acoes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .acoes a {
+    position: relative; isolation: isolate; overflow: hidden; min-height: 46px; display: inline-flex; align-items: center; padding: .5rem 1.2rem;
+    border: 1.5px solid currentColor; border-radius: 99px; color: inherit; font-weight: 700; text-decoration: none;
+    transition: transform .35s cubic-bezier(.3, 1.9, .5, 1), color .2s .05s;
+  }
+  .acoes a:first-child { background: var(--acao); border-color: var(--acao); color: var(--acaot); }
+  .acoes a::before {
+    content: ""; position: absolute; z-index: -1; inset: -2px; background: var(--letra);
+    transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+  }
+  .acoes a:focus-visible { color: var(--mesa); outline: 3px solid var(--acao); outline-offset: 3px; }
+  .acoes a:focus-visible::before { transform: none; transform-origin: left; }
+  @media (hover: hover) {
+    .acoes a:hover { color: var(--mesa); transform: translateY(-3px); }
+    .acoes a:hover::before { transform: none; transform-origin: left; }
+  }
+  .perto { display: flex; flex-wrap: wrap; gap: .1rem .85rem; }
+  .perto a { color: inherit; font-weight: 700; padding: .45rem 0; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
+  .perto a:hover { text-decoration-color: var(--acao); text-decoration-thickness: 3px; }
+  .perto a:focus-visible { outline: 3px solid var(--acao); outline-offset: 3px; }
+  @media (min-width: 820px) { .texto { grid-template-columns: 1.05fr 1fr; } }
+  @media (max-width: 600px) { .mapa text:not(.mao) { font-size: 28px; } .mapa .mao { font-size: 54px; } }
+  @media (prefers-reduced-motion: reduce) { .carro, .pino { animation: none; } .acoes a, .acoes a::before, #busca, #pequi { transition: none; } }
 </style>
 </head>
 <body>
-  <main>
-    <h1>404</h1>
-    <p>Essa página não existe (ou mudou de lugar).</p>
-    <a class="btn primary" href="/">Voltar ao portfólio <span class="arr" aria-hidden="true">→</span></a>
-  </main>
+<div class="cena">
+<svg class="mapa" viewBox="0 0 1200 640" role="group" aria-label="Mapa em que as ruas formam o número 404">
+  <defs>
+    <clipPath id="folha"><path d="M40 52L413 28L787 52L1160 28V588L787 612L413 588L40 612Z"/></clipPath>
+    <path id="nome0" d="M600 130C700 130 748 205 748 315S700 500 600 500 452 425 452 315 500 130 600 130Z"/>
+  </defs>
+  <g class="camada" style="--d:5" aria-hidden="true">
+    <path d="M40 52L413 28L787 52L1160 28V588L787 612L413 588L40 612Z" transform="translate(13 19)" fill="var(--sombra)"/>
+    <g clip-path="url(#folha)">
+      <path d="M0 0H1200V640H0Z" fill="var(--mapa)"/>
+      <path d="M455 45H745V120Q600 70 455 120ZM820 460L1000 450V600H810Z" fill="var(--verde)"/>
+      <path d="M40 60L1160 95M40 585L1160 560M75 40L95 600M420 40L410 600M790 40L800 600M1125 40L1110 600M40 445L450 470M745 440L1160 425M40 215L240 190M745 235L960 215M600 40V130M600 500V600M95 520L330 560M860 60L880 180" fill="none" stroke="var(--rua)" stroke-width="13"/>
+      <path d="M285 130L130 350H382M298 235V500M987 130L832 350H1084M1000 235V500M600 130C700 130 748 205 748 315S700 500 600 500 452 425 452 315 500 130 600 130Z" fill="none" stroke="var(--quadra)" stroke-width="70" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M285 130L130 350H382M298 235V500M987 130L832 350H1084M1000 235V500M600 130C700 130 748 205 748 315S700 500 600 500 452 425 452 315 500 130 600 130Z" fill="none" stroke="var(--rua)" stroke-width="60" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M285 130L130 350H382M298 235V500M987 130L832 350H1084M1000 235V500M600 130C700 130 748 205 748 315S700 500 600 500 452 425 452 315 500 130 600 130Z" fill="none" stroke="var(--sol)" stroke-width="4" stroke-dasharray="17 15"/>
+      <path d="M413 0H787V640H413Z" fill="var(--tinta)" opacity=".045"/>
+      <path d="M413 28V588M787 52V612M40 320L413 308L787 320L1160 308" fill="none" stroke="var(--tinta)" stroke-width="1.5" opacity=".2"/>
+      <text transform="translate(188 200) rotate(-54.8)">Rua Sem Saída</text>
+      <text x="162" y="412">Av. Não Existe</text>
+      <text transform="translate(1055 440) rotate(90)">Travessa do Engano</text>
+      <text x="884" y="412">Rua Quase</text>
+      <g class="zero"><text x="600" y="335">Rotatória</text><text x="600" y="360">do Zero</text></g>
+    </g>
+  </g>
+  <g class="camada" style="--d:9"><g class="carro" role="button" tabindex="0" aria-label="Buzinar para o carro">
+    <circle r="62" fill="transparent"/>
+    <g transform="scale(.42)">
+      <rect x="-97" y="-37" width="198" height="86" rx="30" fill="var(--sombra)"/>
+      <path d="M-76-46h30v10h-30zM44-46h30v10H44zM-76 36h30v10h-30zM44 36h30v10H44z" fill="#1d1533"/>
+      <path d="M-92-30C-88-40-70-42-40-42H46C74-42 90-36 96-22 100-10 100 10 96 22 90 36 74 42 46 42H-40C-70 42-88 40-92 30-98 14-98-14-92-30Z" fill="var(--sol)" stroke="#1d1533" stroke-width="4"/>
+      <path d="M28-33C40-31 46-18 47 0 46 18 40 31 28 33L10 27C14 14 14-14 10-27ZM-58-31C-66-18-66 18-58 31L-44 26C-48 14-48-14-44-26ZM22-35L4-30H-14V-36ZM-20-36V-30L-42-29-54-34ZM22 35L4 30H-14V36ZM-20 36V30L-42 29-54 34Z" fill="#3a2a57"/>
+      <path d="M78-36C88-33 94-27 96-19L86-22C84-28 82-32 78-36ZM78 36C88 33 94 27 96 19L86 22C84 28 82 32 78 36Z" fill="#fff3d2" stroke="#1d1533" stroke-width="3"/>
+    </g>
+  </g></g>
+  <g class="camada" style="--d:17">
+    <g id="busca" role="button" tabindex="0" aria-label="Procurar em outro lugar" style="transform:translate(1000px,344px)"><circle r="80" cy="-66" fill="transparent"/><ellipse rx="26" ry="9" fill="var(--sombra)"/><g class="pino">
+      <path d="M0 0C-9-34-46-50-46-86A46 46 0 0 1 46-86C46-50 9-34 0 0Z" fill="var(--sol)" stroke="#1d1533" stroke-width="5"/>
+      <text y="-66" style="font:900 60px Archivo,system-ui,sans-serif;fill:#1d1533">?</text>
+    </g></g>
+  </g>
+  <g class="camada" style="--d:17" aria-hidden="true"><g transform="translate(600 330)"><g id="pequi"><g transform="scale(4.6)">
+    <ellipse cx="1.5" cy="2.5" rx="19" ry="19" fill="var(--sombra)"/>
+    <circle r="19" fill="#4f8a3c"/><circle r="16" fill="#dfe7b0"/><ellipse rx="11.5" ry="10.6" fill="#ffc02e"/>
+    <path d="M7.0 0.0L9.6 0.0M6.3 2.8L8.6 3.8M4.4 5.0L6.0 6.9M1.6 6.2L2.1 8.6M-1.6 6.2L-2.1 8.6M-4.4 5.0L-6.0 6.9M-6.3 2.8L-8.6 3.8M-7.0 0.0L-9.6 0.0M-6.3 -2.8L-8.6 -3.8M-4.4 -5.0L-6.0 -6.9M-1.6 -6.2L-2.1 -8.6M1.6 -6.2L2.1 -8.6M4.4 -5.0L6.0 -6.9M6.3 -2.8L8.6 -3.8" stroke="#9a5a08" stroke-width="1.1" stroke-linecap="round"/><ellipse rx="5" ry="4.6" fill="#e39a12"/>
+    <path d="M10-15Q15-27 25-22 21-12 10-15" fill="#6fae52"/>
+  </g></g></g></g>
+  <g class="camada" style="--d:24">
+    <g transform="translate(238 588) rotate(-4)">
+      <path d="M-190-38H190V38H-190Z" transform="translate(7 10)" fill="var(--sombra)"/>
+      <path d="M-190-38H190V38H-190Z" fill="#fdfcff"/>
+      <text class="mao" y="14" id="bilhete" aria-live="polite">era por aqui...</text>
+    </g>
+  </g>
+</svg>
+</div>
+<main class="texto">
+  <h1>Esse endereço nem o Candeia acha.</h1>
+  <div style="display:grid;gap:.9rem">
+    <p>Procurei <span id="pedido">essa página</span> em todas as ruas daqui. Ou ela mudou de lugar, ou o link veio com alguma letra trocada.</p>
+    <p class="acoes"><a href="/" data-r="">Voltar para o início</a><a href="https://candeia.lucasrikelmi.dev/exemplo/">Testar um endereço real</a></p>
+    <nav class="perto" aria-label="Lugares que existem"><span style="padding:.45rem 0">Estes existem:</span><a href="/#locadora" data-r="#locadora">Projetos</a><a href="/#cv" data-r="#cv">Currículo</a><a href="/#contato" data-r="#contato">Contato</a></nav>
+  </div>
+</main>
+<script>
+  document.querySelectorAll("[data-r]").forEach((a) => (a.href = raiz + a.dataset.r));
+  let caminho = location.pathname;
+  try { caminho = decodeURIComponent(caminho); } catch {}
+  if (caminho.length > 1 && !caminho.endsWith("404.html"))
+    document.getElementById("pedido").textContent = caminho.length > 48 ? caminho.slice(0, 47) + "…" : caminho;
+  // o pino procura em outros lugares da cidade. Quem insiste acha outra coisa
+  const bilhete = document.getElementById("bilhete"),
+    busca = document.getElementById("busca"),
+    carro = document.querySelector(".carro"),
+    aperta = (alvo, faz) => {
+      alvo.addEventListener("click", faz);
+      alvo.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          faz();
+        }
+      });
+    };
+  const TENTATIVAS = [
+    [285, 350, "aqui também não"],
+    [600, 128, "nem na rotatória"],
+    [905, 210, "tá esquentando..."],
+    [600, 350, "opa, tem algo aqui"],
+  ];
+  let tentativa = 0;
+  aperta(busca, () => {
+    const lugar = TENTATIVAS[tentativa++];
+    if (lugar) {
+      busca.style.transform = `translate(${lugar[0]}px,${lugar[1]}px)`;
+      bilhete.textContent = lugar[2];
+      return;
+    }
+    document.querySelector(".cena").classList.add("achou");
+    bilhete.textContent = "achei foi um pequi";
+    busca.setAttribute("tabindex", "-1");
+    busca.setAttribute("aria-hidden", "true");
+    busca.blur();
+  });
+  // buzina: o carro perde a paciência, dá uma volta correndo e volta ao normal
+  let calma = 0;
+  aperta(carro, () => {
+    const volta = carro.getAnimations()[0];
+    const anterior = bilhete.dataset.antes || bilhete.textContent;
+    bilhete.dataset.antes = anterior;
+    bilhete.textContent = "calma, tô indo";
+    if (volta) volta.playbackRate = 4;
+    clearTimeout(calma);
+    calma = setTimeout(() => {
+      if (volta) volta.playbackRate = 1;
+      if (bilhete.textContent === "calma, tô indo") bilhete.textContent = anterior;
+      delete bilhete.dataset.antes;
+    }, 2600);
+  });
+  // as camadas do mapa se afastam conforme o ponteiro
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const cena = document.querySelector(".cena");
+    let x = 0, y = 0, ax = 0, ay = 0, quadro = 0, antes = 0;
+    const anda = (t) => {
+      const k = 1 - Math.exp(-Math.min(50, t - antes) / 110);
+      antes = t;
+      x += (ax - x) * k;
+      y += (ay - y) * k;
+      cena.style.setProperty("--x", x.toFixed(3));
+      cena.style.setProperty("--y", y.toFixed(3));
+      quadro = Math.abs(ax - x) + Math.abs(ay - y) > 0.004 ? requestAnimationFrame(anda) : 0;
+    };
+    addEventListener("pointermove", (e) => {
+      ax = (0.5 - e.clientX / innerWidth) * 2;
+      ay = (0.5 - e.clientY / innerHeight) * 2;
+      if (!quadro) { antes = performance.now(); quadro = requestAnimationFrame(anda); }
+    }, { passive: true });
+  }
+</script>
 </body>
 </html>

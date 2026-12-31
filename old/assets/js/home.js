@@ -40,9 +40,9 @@
   async function measure() {
     try {
       const [{ assemble }, { Machine, OWNER }, { PROGRAMS }] = await Promise.all([
-        import("../../lab/cpu/js/core/assembler.js"),
-        import("../../lab/cpu/js/core/machine.js"),
-        import("../../lab/cpu/js/core/programs.js"),
+        import("/lab/cpu/js/core/assembler.js"),
+        import("/lab/cpu/js/core/machine.js"),
+        import("/lab/cpu/js/core/programs.js"),
       ]);
       const run = (src) => { const m = new Machine(); m.load(assemble(src)); m.run(200000); return m; };
       const d = run(PROGRAMS.dma.source(256));
