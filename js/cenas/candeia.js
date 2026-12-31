@@ -92,7 +92,7 @@ export function descidaAteARua(t, o = {}) {
       for (const [s, x, y, r] of GEOMETRIA.nomesDasRuas) {
         let [xx, yy, rr] = [x, y, r];
         if (s == "Av. T-63") {
-          xx = -88;
+          xx = -95;
           yy = 6.6;
           rr = -0.01;
         }
@@ -112,12 +112,15 @@ export function descidaAteARua(t, o = {}) {
       }
       ctx.globalAlpha = 1;
     }
-    // resultado
+    // resultado: candeia 1.4.1 para "av t63 1200", bairro "setor bueno". O ponto fica 5 m ao sul do centro da
+    // folha, e a margem cobre cerca de 80% dos erros medidos, não todos
+    const MARGEM = 63,
+      py1200 = oy + 5.3 * e;
     const r = fase(t, 3.35, 3.7, freia);
     if (r > 0) {
       ctx.beginPath();
-      ctx.arc(ox, oy, 17 * e * r, 0, 7);
-      ctx.fillStyle = "rgba(255,192,46,.42)";
+      ctx.arc(ox, py1200, MARGEM * e * r, 0, 7);
+      ctx.fillStyle = "rgba(255,192,46,.3)";
       ctx.fill();
       ctx.strokeStyle = "#c98a12";
       ctx.lineWidth = 1.6;
@@ -161,12 +164,12 @@ export function descidaAteARua(t, o = {}) {
     const p = trecho(t, 3.42, 3.72);
     if (p > 0) {
       const q = estreito ? 1 : 1.35,
-        y = oy - (1 - freia(p)) * altura * 0.5;
+        y = py1200 - (1 - freia(p)) * altura * 0.5;
       alfinete(ox, y, q);
       if (p >= 1 || p > 0.8) {
         const v = trecho(t, 3.7, 3.85);
         ctx.globalAlpha = v;
-        texto("erro de até 17 m", ox, oy - (estreito ? 66 : 88), estreito ? 14 : 18, {
+        texto(`margem de ${MARGEM} m`, ox, py1200 - MARGEM * e - (estreito ? 8 : 12), estreito ? 14 : 18, {
           p: 700,
           a: "center",
           h: "#fff",
