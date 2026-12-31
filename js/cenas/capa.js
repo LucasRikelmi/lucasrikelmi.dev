@@ -36,7 +36,8 @@ function penteDeMemoria(x, y, s, r) {
   );
 }
 
-export function pastaDeProjetos(k) {
+// queda: 0 com o carro no bilhete do Candeia, 1 com ele já no formulário do Benigno
+export function pastaDeProjetos(k, queda = 0) {
   medeMapa();
   const u = Math.min(largura * (estreito ? 1 : 0.92), altura * 0.83),
     q = u / 390;
@@ -195,30 +196,25 @@ export function pastaDeProjetos(k) {
     -24,
     "Simulador",
   );
+  // onde o carro cai: as linhas vazias do formulário, que o leva junto quando sai de cena
   {
-    // o carro está em cima da carta e do formulário: quando um dos dois se ergue, vai junto
-    const p = vai(-158, 6, 1.1);
-    let giro = -1.25,
-      escala = 1;
-    for (const [n, x, y, r] of [
-      ["nexo", -104, -82, -0.17],
-      ["benigno", -108, 92, 0.11],
-    ]) {
-      const e = sobe(n),
-        g = -r * e * 0.45,
-        z = 1 + e * 0.05,
-        dx = -158 - x,
-        dy = 6 - y;
-      p.x += ((dx * Math.cos(g) - dy * Math.sin(g)) * z - dx) * q;
-      p.y += ((dx * Math.sin(g) + dy * Math.cos(g)) * z - dy - e * 9) * q;
-      giro += g;
-      escala *= z;
-    }
-    carro(p.x + 4 * q, p.y + 4 * q, 0.23 * q * escala, giro);
+    const p = vai(-108, 92, 1),
+      r = 0.11 - g0,
+      x = 14 * q,
+      y = 62 * q;
+    pouso = {
+      x: p.x + x * Math.cos(r) - y * Math.sin(r),
+      y: p.y + x * Math.sin(r) + y * Math.cos(r),
+      s: 0.23 * q,
+      r,
+    };
+    if (queda >= 1) carro(pouso.x, pouso.y, pouso.s, pouso.r);
   }
 }
 
-export function mapaCapa(k, z = suave(k)) {
+let pouso;
+
+export function mapaCapa(k, queda = 0, z = suave(k)) {
   const e = k > 0 ? 0 : ELEVACAO.candeia || 0,
     q = Math.min(largura * (estreito ? 1 : 0.92), altura * 0.83) / 390,
     pz = escalaMapa * medEF() * mistura(0.52, 1, z);
@@ -248,6 +244,22 @@ export function mapaCapa(k, z = suave(k)) {
       altura / 2 - 6 * q + (FOLHA.h * pz) / 4 - 4 * q,
       q * (1 + e * 0.12),
       0.02,
+    );
+  }
+  if (queda < 1) {
+    // o canto em branco do bilhete. Quando a folha começa a abrir, o carro escorrega e cai
+    const w = (FOLHA.w * pz) / 3,
+      h = (FOLHA.h * pz) / 2,
+      s = (1 + e * 0.05) * w,
+      x = -0.23 * s,
+      y = 0.2 * h * (1 + e * 0.05),
+      v = suave(queda),
+      salto = Math.sin(queda * Math.PI);
+    carro(
+      mistura(largura / 2 + x - 0.045 * y, pouso.x, v),
+      mistura(altura / 2 - 6 * q - e * 8 * q + y + 0.045 * x, pouso.y, queda * queda) - salto * 10 * q,
+      mistura((0.42 * s) / 200, pouso.s, v) * (1 + 0.35 * salto),
+      mistura(0.045, pouso.r, v) - 0.55 * salto,
     );
   }
 }

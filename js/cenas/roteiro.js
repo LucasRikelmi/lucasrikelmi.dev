@@ -116,9 +116,10 @@ export function pintar(G) {
   retangulo(0, 0, largura, altura, mesa);
   if (!semMovimento) mostraPasso(i == 1 && v < 0.06 ? t - ABERTURA_CANDEIA : null);
   if (i == 0) {
-    const k = trecho(t, 0.1, c.l + TRANSICAO * 0.9);
-    pastaDeProjetos(acelera(k) * 1.05);
-    mapaCapa(k);
+    const k = trecho(t, 0.1, c.l + TRANSICAO * 0.9),
+      cai = trecho(k, 0.02, 0.3);
+    pastaDeProjetos(acelera(k) * 1.05, cai);
+    mapaCapa(k, cai);
   } else if (i == 1) {
     if (v <= 0) {
       candeiaCena(t);

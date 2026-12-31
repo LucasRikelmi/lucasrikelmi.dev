@@ -60,7 +60,13 @@ function abreLink(k) {
   a.href = DESTINOS[k];
   a.textContent = k == "zap" ? "abra o WhatsApp por aqui" : "abra o e-mail por aqui";
   aviso.append(a, ". Para mudar o recado, toque no cartão.");
-  a.click();
+  if (k == "mail") return a.click();
+  a.target = "_blank";
+  a.rel = "noopener";
+  // outra guia, para o portfólio continuar aberto. Se o navegador barrar a guia, segue nesta mesma
+  const guia = open(DESTINOS[k], "_blank");
+  if (guia) guia.opener = null;
+  else location.href = DESTINOS[k];
 }
 
 export function iniciaEnvio() {
