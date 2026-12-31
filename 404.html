@@ -79,7 +79,7 @@
   .perto a:hover { text-decoration-color: var(--acao); text-decoration-thickness: 3px; }
   .perto a:focus-visible { outline: 3px solid var(--acao); outline-offset: 3px; }
   @media (min-width: 820px) { .texto { grid-template-columns: 1.05fr 1fr; } }
-  @media (max-width: 600px) { .mapa text:not(.mao) { font-size: 28px; } .mapa .mao { font-size: 54px; } }
+  @media (max-width: 600px) { .mapa text:not(.mao) { font-size: 28px; } .mapa text.travessa { font-size: 21px; } .mapa .mao { font-size: 54px; } }
   @media (prefers-reduced-motion: reduce) { .carro, .pino { animation: none; } .acoes a, .acoes a::before, #busca, #pequi { transition: none; } }
 </style>
 </head>
@@ -103,7 +103,7 @@
       <path d="M413 28V588M787 52V612M40 320L413 308L787 320L1160 308" fill="none" stroke="var(--tinta)" stroke-width="1.5" opacity=".2"/>
       <text transform="translate(188 200) rotate(-54.8)">Rua Sem Saída</text>
       <text x="162" y="412">Av. Não Existe</text>
-      <text transform="translate(1055 440) rotate(90)">Travessa do Engano</text>
+      <text class="travessa" transform="translate(1050 487) rotate(90)">Travessa do Engano</text>
       <text x="884" y="412">Rua Quase</text>
       <g class="zero"><text x="600" y="335">Rotatória</text><text x="600" y="360">do Zero</text></g>
     </g>
