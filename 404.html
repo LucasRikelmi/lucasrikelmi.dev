@@ -270,5 +270,15 @@
     }, { passive: true });
   }
 </script>
+<script>
+  // conta visitas sem cookies (Cloudflare Web Analytics), só no endereço de verdade. O token é público
+  if (location.hostname === "lucasrikelmi.dev") {
+    const s = document.createElement("script");
+    s.type = "module";
+    s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    s.dataset.cfBeacon = '{"token": "dd993d67ae3b4192a9c55f7b7c383ed2"}';
+    document.head.append(s);
+  }
+</script>
 </body>
 </html>
