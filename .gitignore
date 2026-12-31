@@ -2,3 +2,6 @@ target/
 .DS_Store
 *.log
 /lucasrikelmi-dev.zip
+node_modules/
+test-results/
+playwright-report/

@@ -1,0 +1,16 @@
+{
+  "name": "lucasrikelmi.dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "inicia": "python3 -m http.server 8000",
+    "formata": "prettier --write js css testes ferramentas",
+    "compartilhar": "node ferramentas/compartilhar.js",
+    "test": "playwright test"
+  },
+  "prettier": { "printWidth": 110 },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "prettier": "3.10.3"
+  }
+}

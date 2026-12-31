@@ -1,0 +1,113 @@
+/* Telas largas e baixas, como a de notebook: cada seção cabe inteira abaixo do menu */
+@media (min-width: 900px) and (max-height: 860px) {
+  :root {
+    --livre: calc(100dvh - var(--topo) - 40px);
+  }
+  #stack h2,
+  #experiencia h2,
+  .cv h2,
+  .recado h2 {
+    font-size: clamp(3rem, 10.5vh, 6.4rem);
+  }
+  .scab {
+    margin-bottom: 2.2vh;
+  }
+  .esteira {
+    padding: 2.1vh 0;
+  }
+  .esteira button {
+    font-size: min(9vh, 5.6vw);
+  }
+  .lista .esteira button {
+    font-size: min(5vh, 3.4vw);
+  }
+  .onde {
+    min-height: 0;
+    padding-top: 1.8vh;
+  }
+  .excab p {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+  .varal {
+    margin-top: 1.8vh;
+  }
+  .papel {
+    width: min(20.5vh, 186px);
+  }
+  .papel:nth-of-type(2) {
+    width: min(18vh, 162px);
+  }
+  .fichas p {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .fichas h3 {
+    font-size: min(4.6vh, 2.4rem);
+  }
+  .cv {
+    margin-top: 7rem;
+  }
+  .cvt > p {
+    font-size: 1rem;
+  }
+  .marca {
+    margin-top: 1.6vh;
+  }
+  .marca button {
+    font-size: min(5vh, 2.5rem);
+    padding: 0.2em 0.12em;
+  }
+  .leitor {
+    width: min(100%, 520px, (var(--livre) - 62px) / 1.28);
+  }
+  .cx {
+    gap: 2.6vh 4rem;
+  }
+  .recado p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    max-width: none;
+  }
+  #postal {
+    width: min(100%, (var(--livre) - 10.5vh - 2.6vh - 40px) * 3 / 2.9);
+  }
+  form {
+    gap: 1.7vh;
+  }
+  .ops {
+    margin-top: 0.35rem;
+  }
+  .ops span,
+  .anda b {
+    padding: 0.45rem 1rem;
+  }
+  #cid,
+  #msg {
+    padding: 0.55rem 1.1rem;
+  }
+  #msg {
+    min-height: 0;
+    height: max(4.4rem, 15vh);
+  }
+  .envia button:first-child {
+    padding: 0.6rem 1.2rem;
+  }
+  #aviso {
+    min-height: 1.5em;
+  }
+}
+/* Sobrando altura, o conteúdo fica no meio da tela */
+@media (min-width: 900px) and (min-height: 861px) {
+  #curriculo,
+  #contato {
+    padding-top: max(8rem, calc((100dvh + var(--topo)) / 2 - 368px));
+  }
+  #stack {
+    min-height: 100dvh;
+    padding: var(--topo) 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}

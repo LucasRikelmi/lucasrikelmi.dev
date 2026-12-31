@@ -244,9 +244,35 @@
     perdido = false;
     avisa("era sem saída mesmo", 1800);
   }
+  // "bi bi" bem baixo, feito na hora: duas notas juntas, como nas buzinas de verdade. Sem arquivo de som
+  let som;
+  const buzina = () => {
+    try {
+      som ??= new AudioContext();
+      som.resume();
+      const abafa = new BiquadFilterNode(som, { type: "lowpass", frequency: 1500 });
+      abafa.connect(som.destination);
+      for (const inicio of [0, 0.17]) {
+        const t = som.currentTime + 0.02 + inicio,
+          volume = new GainNode(som, { gain: 0 });
+        volume.connect(abafa);
+        volume.gain.setValueAtTime(0, t);
+        volume.gain.linearRampToValueAtTime(0.035, t + 0.012);
+        volume.gain.setValueAtTime(0.035, t + 0.09);
+        volume.gain.linearRampToValueAtTime(0, t + 0.13);
+        for (const frequency of [415, 523]) {
+          const nota = new OscillatorNode(som, { type: "sawtooth", frequency });
+          nota.connect(volume);
+          nota.start(t);
+          nota.stop(t + 0.14);
+        }
+      }
+    } catch {} // sem áudio no navegador, fica só o recado
+  };
   const RECADOS = ["calma, tô indo", "já ouvi, já ouvi", "buzinar não ajuda", "mais uma e eu saio"];
   aperta(carro, () => {
     if (perdido) return;
+    buzina();
     const volta = carro.getAnimations()[0];
     const vez = buzinas++ % 5;
     if (vez === 4 && volta) return semSaida(volta);
