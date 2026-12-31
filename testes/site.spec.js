@@ -96,3 +96,56 @@ test("sem JavaScript, os textos continuam na página", async ({ browser }) => {
   await expect(page.getByText("O primeiro tranca o carro.")).toBeVisible();
   await contexto.close();
 });
+
+test("links da versão antiga caem no lugar certo", async ({ page }) => {
+  await page.goto("/#laboratorio");
+  await expect(page.locator("article.on")).toHaveAttribute("data-c", "brasil");
+});
+
+test("as ações de cada projeto cabem em uma linha e na tela", async ({ page }) => {
+  await abre(page);
+  const inicios = await page.evaluate(async () => {
+    const { CENAS } = await import(new URL("js/cenas/roteiro.js", document.baseURI));
+    return [...document.querySelectorAll("article:has(.acoes)")].map(
+      (a) => CENAS.find((c) => c.id == a.dataset.c).i + +a.dataset.q,
+    );
+  });
+  expect(inicios).toHaveLength(6);
+  for (const inicio of inicios) {
+    await vaiParaCena(page, inicio);
+    await expect(page.locator("article.on .acoes")).toBeVisible();
+    await page.waitForTimeout(700); // o texto entra deslizando
+    const sobra = await page.evaluate(() => {
+      const caixas = [...document.querySelector("article.on .acoes").children].map((x) =>
+        x.getBoundingClientRect(),
+      );
+      return {
+        linhas: new Set(caixas.map((c) => Math.round(c.top))).size,
+        embaixo: innerHeight - Math.max(...caixas.map((c) => c.bottom)),
+      };
+    });
+    expect(sobra.linhas).toBe(1);
+    expect(sobra.embaixo).toBeGreaterThan(0);
+  }
+});
+
+test("a página de erro mostra o caminho pedido como texto e leva ao início", async ({ page }) => {
+  const { readFile } = await import("node:fs/promises");
+  const pagina = await readFile("404.html", "utf8");
+  await page.route("**/nao/existe*", (r) => r.fulfill({ contentType: "text/html", body: pagina }));
+  await page.goto("/nao/existe%3Cb%3E");
+  await expect(page.locator("#pedido")).toHaveText("/nao/existe<b>");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole("link", { name: "Voltar para o início" }).click();
+  await expect(page.locator("article.on")).toHaveAttribute("data-c", "topo");
+});
+
+test("quem insiste no pino da página de erro acha o pequi", async ({ page }) => {
+  await page.goto("/404.html");
+  const pino = page.getByRole("button", { name: "Procurar em outro lugar" });
+  await expect(page.locator("#bilhete")).toHaveText("era por aqui...");
+  await pino.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Enter");
+  await expect(page.locator("#bilhete")).toHaveText("achei foi um pequi");
+  await expect(page.locator(".cena")).toHaveClass(/achou/);
+});

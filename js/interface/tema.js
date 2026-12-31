@@ -32,6 +32,9 @@ const MODOS = [
   ],
 ];
 
+// a escolha acompanha quem vai para o Candeia ou para o mapa do Censo
+const DOMINIO = /(^|\.)lucasrikelmi\.dev$/;
+
 const temaDoSistema = matchMedia("(prefers-color-scheme:dark)");
 
 export let modo = "system";
@@ -46,6 +49,8 @@ export function aplicaTema(m, grava) {
     try {
       localStorage.setItem("tema", m);
     } catch {}
+  if (grava && DOMINIO.test(location.hostname))
+    document.cookie = `tema=${m == "candeia" ? "dark" : m}; Path=/; Max-Age=31536000; SameSite=Lax; Secure; Domain=lucasrikelmi.dev`;
   seletor.querySelectorAll("button").forEach((b) => {
     const s = b.dataset.m == m;
     if (s)
@@ -98,6 +103,8 @@ export function iniciaTema() {
   try {
     modo = localStorage.getItem("tema") || "system";
   } catch {}
+  const cookie = document.cookie.match(/(?:^|; )tema=(light|dark|system)/)?.[1];
+  if (cookie && !(modo == "candeia" && cookie == "dark")) modo = cookie;
   if (!MODOS.some((m) => m[0] == modo)) modo = "system";
   seletor.innerHTML =
     '<i class="elipse"></i>' +

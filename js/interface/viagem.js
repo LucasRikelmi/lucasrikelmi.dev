@@ -76,7 +76,12 @@ export function vaiPara(id) {
   );
 }
 
+// endereços da versão antiga que ainda circulam em links
+const ANTIGOS = { projetos: "topo", laboratorio: "brasil", sobre: "experiencia" };
+
 export function iniciaViagem() {
+  const antigo = ANTIGOS[location.hash.slice(1)];
+  if (antigo) requestAnimationFrame(() => vaiPara(antigo));
   ["wheel", "touchstart", "keydown"].forEach((n) =>
     addEventListener(n, () => viagem && interrompe(), {
       passive: true,

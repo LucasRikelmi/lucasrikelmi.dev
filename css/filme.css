@@ -364,3 +364,139 @@ article p {
     transform-origin: left;
   }
 }
+
+/* Ações de cada projeto: a cor entra pela esquerda e o ícone mostra o que vai acontecer */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.acoes > * {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  white-space: nowrap;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
+  background: none;
+  color: var(--letra);
+  font:
+    700 0.98rem/1.2 Archivo,
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.9, 0.5, 1),
+    color 0.2s 0.05s;
+}
+.acoes > *::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  background: var(--letra);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.acoes > :first-child {
+  background: var(--acao);
+  border-color: var(--acao);
+  color: var(--acaot);
+}
+.acoes svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.acoes svg,
+.acoes path {
+  transition: transform 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.acoes > :focus-visible,
+.acoes > :active {
+  color: var(--mesa);
+}
+.acoes > :focus-visible::before,
+.acoes > :active::before {
+  transform: none;
+  transform-origin: left;
+}
+@media (hover: hover) {
+  .acoes > :hover {
+    color: var(--mesa);
+    transform: translateY(-3px);
+  }
+  .acoes > :hover::before {
+    transform: none;
+    transform-origin: left;
+  }
+  .acoes > :hover .i-abre {
+    transform: translate(3px, -3px);
+  }
+  .acoes > :hover .i-dentro {
+    transform: rotate(-9deg) scale(1.12);
+  }
+  .acoes > :hover .esq {
+    transform: translateX(-3px);
+  }
+  .acoes > :hover .dir {
+    transform: translateX(3px);
+  }
+}
+.acoes > :active {
+  transform: translateY(1px);
+}
+@media (max-width: 899px) {
+  .acoes {
+    gap: 0.4rem;
+  }
+  .acoes > * {
+    padding: 0.4rem 0.68rem;
+    font-size: 0.88rem;
+    gap: 0.3rem;
+  }
+  .acoes svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+/* sem espaço para os três em uma linha, o código fica só com o ícone */
+article {
+  container-type: inline-size;
+}
+@container (max-width: 500px) {
+  .acoes > :last-child {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .acoes > :last-child span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container (max-width: 360px) {
+  .acoes .i-dentro {
+    display: none;
+  }
+}
+/* a cor de ação acompanha o fundo: esta cena é escura também no tema claro */
+:root[data-t="light"] article:not(.claro) {
+  --acao: var(--sol);
+  --acaot: #1d1533;
+}
+.parado .acoes *,
+.parado .acoes > *::before {
+  transition: none;
+}

@@ -2,7 +2,9 @@
 
 Cada projeto é um papel que se abre com a rolagem: um mapa dobrado, um contrato, um formulário, uma carta lacrada.
 
-**No ar:** https://lucasrikelmi.github.io/portfolio/
+**No ar:** https://lucasrikelmi.dev
+
+Este repositório é a fonte. Cada push na `main` atualiza o endereço de teste, https://lucasrikelmi.github.io/portfolio/. Para levar ao domínio, rode `./atualiza-portfolio.sh` no repositório [lucasrikelmi.dev](https://github.com/LucasRikelmi/lucasrikelmi.dev) e envie.
 
 HTML, CSS e JavaScript puros, sem framework e sem etapa de build. Os desenhos são feitos em Canvas 2D, em vetor, e as fontes ficam no próprio repositório.
 
@@ -40,7 +42,7 @@ A posição da rolagem vira um número, e `pintar()` desenha aquele instante. N�
 
 Quem prefere menos movimento no sistema recebe um quadro parado de cada cena.
 
-Para mudar um texto dos projetos, edite `index.html`. Para trocar o currículo, substitua os PDFs em `curriculo/` e as imagens `imagens/curriculo-*.webp`. As faixas do marca-texto são medidas à mão em `js/curriculo/leitor.js`.
+Para mudar um texto dos projetos, edite `index.html`. Para trocar o currículo, substitua os PDFs em `curriculo/` e as imagens `imagens/curriculo-*.webp`. A imagem que aparece ao compartilhar o link é gerada por `npm run compartilhar`, com o servidor ligado. As faixas do marca-texto são medidas à mão em `js/curriculo/leitor.js`.
 
 ## Créditos
 

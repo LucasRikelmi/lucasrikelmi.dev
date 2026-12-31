@@ -38,7 +38,8 @@ export const falas = [...filme.querySelectorAll("article")];
 
 let alturaDaJanela = innerHeight;
 
-export const pixelsPorPasso = () => alturaDaJanela * (estreito ? 0.84 : 0.88);
+// quanto se rola para avançar uma unidade do roteiro: abaixo de 0.55 os textos passam sem dar tempo de ler
+export const pixelsPorPasso = () => alturaDaJanela * (estreito ? 0.58 : 0.6);
 
 function tamanho() {
   alturaDaJanela = innerHeight;
@@ -158,6 +159,8 @@ export function iniciaRolagem() {
       falas.forEach((f) => {
         const ci = CENAS.findIndex((c) => c.id == f.dataset.c);
         f.style.background = mesaDe(ci);
+        f.style.setProperty("--mesa", mesaDe(ci));
+        f.style.setProperty("--letra", claroDe(ci) ? "#1d1533" : tema == "candeia" ? "#ffe6b8" : "#fdfcff");
         f.style.color = claroDe(ci) ? "#1d1533" : tema == "candeia" ? "#ffe6b8" : "";
         f.classList.toggle("claro", claroDe(ci));
         let k = f.querySelector("canvas");

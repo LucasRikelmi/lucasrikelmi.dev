@@ -429,3 +429,9 @@
     overflow-y: hidden;
   }
 }
+
+/* esta seção é clara no tema escuro, e o amarelo some nela */
+:root:not([data-t="light"]):not([data-t="candeia"]) #curriculo {
+  --acao: var(--roxo);
+  --acaot: #fdfcff;
+}
