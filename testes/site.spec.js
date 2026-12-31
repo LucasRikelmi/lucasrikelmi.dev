@@ -162,3 +162,14 @@ test("a luz de candeia escolhida em outra página do domínio vale aqui", async 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-t", "dark");
 });
+
+test("na quinta buzina o carro da página de erro entra na Rua Sem Saída e volta", async ({ page }) => {
+  await page.goto("/404.html");
+  const bilhete = page.locator("#bilhete");
+  await page.getByRole("button", { name: "Buzinar para o carro" }).focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Enter");
+  await expect(bilhete).toHaveText("chega, vou por aqui");
+  await expect(bilhete).toHaveText("era sem saída mesmo", { timeout: 8000 });
+  await expect(bilhete).toHaveText("era por aqui...", { timeout: 12000 });
+  expect(await page.locator(".carro").evaluate((c) => c.getAnimations()[0].playbackRate)).toBe(1);
+});
