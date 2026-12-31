@@ -251,3 +251,19 @@ test("o carro da página de erro buzina baixinho", async ({ page }) => {
   await page.keyboard.press("Enter");
   expect(await page.evaluate(() => [window.notas, window.pico <= 0.05])).toEqual([4, true]);
 });
+
+test("o ícone da aba acompanha o tema", async ({ page, request }) => {
+  const icone = page.locator('link[rel="icon"]');
+  for (const [tema, arquivo] of [
+    ["light", "icone.svg"],
+    ["dark", "icone-escuro.svg"],
+    ["candeia", "icone-candeia.svg"],
+  ]) {
+    await page.goto("/");
+    await page.evaluate((t) => document.querySelector(`.tema [data-m="${t}"]`).click(), tema);
+    await expect(icone).toHaveAttribute("href", `imagens/${arquivo}`);
+    await page.goto("/404.html");
+    await expect(icone).toHaveAttribute("href", `/imagens/${arquivo}`);
+    expect((await request.get(`/imagens/${arquivo}`)).ok()).toBe(true);
+  }
+});

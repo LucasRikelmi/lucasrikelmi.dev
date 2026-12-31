@@ -30,6 +30,8 @@
     if (cookie) tema = cookie === "dark" && /(?:^|; )candeia=1/.test(document.cookie) ? "candeia" : cookie;
     if (!["light", "dark", "candeia"].includes(tema)) tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     document.documentElement.dataset.t = tema;
+    const icone = { dark: "imagens/icone-escuro.svg", candeia: "imagens/icone-candeia.svg" }[tema];
+    if (icone) document.querySelector("link[rel=icon]").href = icone;
   })();
 </script>
 <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>

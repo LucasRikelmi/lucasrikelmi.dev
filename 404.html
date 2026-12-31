@@ -6,14 +6,19 @@
 <meta name="robots" content="noindex">
 <title>Endereço não encontrado | Lucas Rikelmi</title>
 <script>
-  // a página é servida em qualquer caminho: os arquivos partem da raiz do site, seja qual for o domínio
-  const raiz = location.hostname.endsWith("github.io") ? "/portfolio/" : "/";
+  // a página é servida em qualquer caminho: os arquivos partem da raiz do site
+  const raiz = "/";
   let tema = null;
   try { tema = localStorage.getItem("tema"); } catch {}
   const cookie = (document.cookie.match(/(?:^|; )tema=(light|dark|system)/) || [])[1];
   if (cookie) tema = cookie === "dark" && /(?:^|; )candeia=1/.test(document.cookie) ? "candeia" : cookie;
   if (!["light", "dark", "candeia"].includes(tema)) tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.dataset.t = tema;
+  const icone = document.createElement("link");
+  icone.rel = "icon";
+  icone.type = "image/svg+xml";
+  icone.href = `${raiz}imagens/icone${{ dark: "-escuro", candeia: "-candeia" }[tema] || ""}.svg`;
+  document.head.append(icone);
   for (const [nome, arquivo, opcoes] of [
     ["Archivo", "archivo", { weight: "100 900", stretch: "62% 125%" }],
     ["Mao", "reenie-beanie", {}],

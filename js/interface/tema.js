@@ -46,6 +46,8 @@ export function aplicaTema(m, grava) {
   modo = m;
   defineTema(m == "system" ? (temaDoSistema.matches ? "dark" : "light") : m);
   raizDoSite.dataset.t = tema;
+  document.querySelector("link[rel=icon]").href =
+    `imagens/icone${{ dark: "-escuro", candeia: "-candeia" }[tema] || ""}.svg`;
   if (grava)
     try {
       localStorage.setItem("tema", m);
