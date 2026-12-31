@@ -199,3 +199,55 @@ test("GitHub e LinkedIn abrem em outra guia, as demonstrações na mesma", async
   for (const [site, guia] of destinos)
     expect(guia, site).toBe(/github\.com|linkedin/.test(site) ? "_blank" : "");
 });
+
+for (const [largura, altura] of [
+  [1366, 615],
+  [1440, 900],
+  [1920, 1080],
+])
+  test(`o menu mostra cada seção inteira e no meio em ${largura}x${altura}`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: altura });
+    await abre(page);
+    for (const [id, de, ate] of [
+      ["stack", ".scab", ".onde"],
+      ["experiencia", ".excab", ".linha"],
+      ["cv", ".mesa", ".mesa"],
+      ["contato", ".recado", "#copia"],
+    ]) {
+      await page.locator(`header nav a[href="#${id}"]`).click();
+      await page.waitForTimeout(1700);
+      const [acima, abaixo] = await page.evaluate(
+        ([de, ate]) => [
+          document.querySelector(de).getBoundingClientRect().top -
+            document.querySelector(".cima").offsetHeight,
+          innerHeight - document.querySelector(ate).getBoundingClientRect().bottom,
+        ],
+        [de, ate],
+      );
+      expect(acima, `${id} acima`).toBeGreaterThanOrEqual(0);
+      expect(abaixo, `${id} abaixo`).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(acima - abaixo), `${id} centrado`).toBeLessThan(90);
+    }
+  });
+
+test("o carro da página de erro buzina baixinho", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.notas = 0;
+    window.pico = 0;
+    const liga = OscillatorNode.prototype.start,
+      sobe = AudioParam.prototype.linearRampToValueAtTime;
+    OscillatorNode.prototype.start = function (t) {
+      window.notas++;
+      return liga.call(this, t);
+    };
+    AudioParam.prototype.linearRampToValueAtTime = function (v, t) {
+      window.pico = Math.max(window.pico, v);
+      return sobe.call(this, v, t);
+    };
+  });
+  await page.goto("/404.html");
+  expect(await page.evaluate(() => window.notas)).toBe(0);
+  await page.getByRole("button", { name: "Buzinar para o carro" }).focus();
+  await page.keyboard.press("Enter");
+  expect(await page.evaluate(() => [window.notas, window.pico <= 0.05])).toEqual([4, true]);
+});

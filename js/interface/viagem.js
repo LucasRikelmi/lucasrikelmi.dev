@@ -63,16 +63,31 @@ export function viaja(y1, fimF) {
   viagem = requestAnimationFrame(f);
 }
 
+// o bloco inteiro no meio do espaço livre abaixo do menu. Se não couber, começa logo depois do menu
+const MIOLO = { stack: [".scab", ".onde"], contato: [".cx", ".cx"] };
+
+function alturaCentrada(el) {
+  const menu = document.querySelector(".cima").offsetHeight,
+    [de, ate] = (MIOLO[el.id] || ["#" + el.id, "#" + el.id]).map((x) =>
+      document.querySelector(x).getBoundingClientRect(),
+    ),
+    top = de.top,
+    bottom = ate.bottom,
+    folga = Math.max(innerWidth < 900 ? 22 : 16, (innerHeight - menu - (bottom - top)) / 2),
+    secao = el.closest("section").getBoundingClientRect().top;
+  // a seção anterior nunca aparece por baixo do menu
+  return scrollY + Math.max(top - menu - folga, secao);
+}
+
 export function vaiPara(id) {
   const c = CENAS.find((c) => c.id == id),
     el = document.getElementById(id);
   if (!el) return;
+  if (!c && el.closest("section")) return viaja(alturaCentrada(el));
   viaja(
     c && !semMovimento
       ? filme.offsetTop + (c.i + (id == "topo" ? 0 : id == "candeia" ? 0.32 : 0.12)) * pixelsPorPasso()
-      : (c ? falas.find((f) => f.dataset.c == c.id) : el).getBoundingClientRect().top +
-          scrollY -
-          (["cv", "experiencia"].includes(id) ? document.querySelector(".cima").offsetHeight + 22 : 0),
+      : (c ? falas.find((f) => f.dataset.c == c.id) : el).getBoundingClientRect().top + scrollY,
   );
 }
 
