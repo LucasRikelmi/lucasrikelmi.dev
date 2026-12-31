@@ -11,7 +11,7 @@
   let tema = null;
   try { tema = localStorage.getItem("tema"); } catch {}
   const cookie = (document.cookie.match(/(?:^|; )tema=(light|dark|system)/) || [])[1];
-  if (cookie && !(tema === "candeia" && cookie === "dark")) tema = cookie;
+  if (cookie) tema = cookie === "dark" && /(?:^|; )candeia=1/.test(document.cookie) ? "candeia" : cookie;
   if (!["light", "dark", "candeia"].includes(tema)) tema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   document.documentElement.dataset.t = tema;
   for (const [nome, arquivo, opcoes] of [

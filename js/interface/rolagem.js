@@ -38,8 +38,34 @@ export const falas = [...filme.querySelectorAll("article")];
 
 let alturaDaJanela = innerHeight;
 
-// quanto se rola para avançar uma unidade do roteiro: abaixo de 0.55 os textos passam sem dar tempo de ler
-export const pixelsPorPasso = () => alturaDaJanela * (estreito ? 0.58 : 0.6);
+// quanto se rola para avançar uma unidade do roteiro: com 0.6 as cenas saltavam, com 0.88 cansava
+export const pixelsPorPasso = () => alturaDaJanela * (estreito ? 0.68 : 0.72);
+
+// O desenho persegue a rolagem com uma mola sem balanço, que parte e chega devagar. A roda do mouse e o
+// teclado andam aos degraus e pedem mais suavidade; dedo e touchpad já são contínuos e pedem resposta
+const ATRASO = { continuo: 110, degraus: 270 };
+
+let atraso = ATRASO.continuo;
+
+let velocidade = 0;
+
+function persegue(alvo, dt) {
+  const w = 2 / atraso,
+    x = w * dt,
+    resta = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x),
+    // quem rola devagar vê a cena inteira; quanto mais longe a pessoa já está, mais rápido o desenho alcança
+    teto = ((3.2 + 2.4 * Math.abs(alvo - posicao)) / 1000) * atraso,
+    d = limita(posicao - alvo, -teto, teto),
+    perto = posicao - d,
+    empurra = (velocidade + w * d) * dt;
+  velocidade = (velocidade - w * empurra) * resta;
+  const n = perto + (d + empurra) * resta;
+  if (alvo > posicao == n > alvo) {
+    velocidade = 0;
+    return alvo;
+  }
+  return n;
+}
 
 function tamanho() {
   alturaDaJanela = innerHeight;
@@ -90,9 +116,11 @@ function avanca(t) {
   const vivo = reage(dt);
   if (vivo) precisaPintar = true;
   const y = limita(-filme.getBoundingClientRect().top / pixelsPorPasso(), 0, TOTAL);
-  const d =
-    posicao === null || Math.abs(y - posicao) > 4 ? y : posicao + (y - posicao) * (1 - Math.exp(-dt / 85));
+  let d = y;
+  if (posicao === null || Math.abs(y - posicao) > 6) velocidade = 0;
+  else if (y !== posicao) d = persegue(y, dt);
   const fim = Math.abs(y - d) < 0.0004;
+  if (fim) velocidade = 0;
   const n = fim ? y : d;
   if ((n !== posicao || precisaPintar) && -filme.getBoundingClientRect().bottom < 200) {
     posicao = n;
@@ -190,6 +218,15 @@ export function iniciaRolagem() {
     addEventListener("scroll", pedeQuadro, {
       passive: true,
     });
+    addEventListener(
+      "wheel",
+      (e) => {
+        atraso = e.deltaMode || Math.abs(e.deltaY) >= 50 ? ATRASO.degraus : ATRASO.continuo;
+      },
+      { passive: true },
+    );
+    addEventListener("keydown", () => (atraso = ATRASO.degraus));
+    addEventListener("touchstart", () => (atraso = ATRASO.continuo), { passive: true });
     let lw = 0;
     addEventListener("resize", () => {
       if (innerWidth !== lw || innerWidth > 899) {

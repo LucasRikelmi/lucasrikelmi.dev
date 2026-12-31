@@ -32,7 +32,8 @@ const MODOS = [
   ],
 ];
 
-// a escolha acompanha quem vai para o Candeia ou para o mapa do Censo
+// a escolha acompanha quem vai para o Candeia ou para o mapa do Censo. O mapa não tem a luz de candeia e
+// a recebe como escuro, por isso ela vai num cookie à parte
 const DOMINIO = /(^|\.)lucasrikelmi\.dev$/;
 
 const temaDoSistema = matchMedia("(prefers-color-scheme:dark)");
@@ -50,7 +51,11 @@ export function aplicaTema(m, grava) {
       localStorage.setItem("tema", m);
     } catch {}
   if (grava && DOMINIO.test(location.hostname))
-    document.cookie = `tema=${m == "candeia" ? "dark" : m}; Path=/; Max-Age=31536000; SameSite=Lax; Secure; Domain=lucasrikelmi.dev`;
+    for (const [nome, valor, vale] of [
+      ["tema", m == "candeia" ? "dark" : m, 31536000],
+      ["candeia", 1, m == "candeia" ? 31536000 : 0],
+    ])
+      document.cookie = `${nome}=${valor}; Path=/; Max-Age=${vale}; SameSite=Lax; Secure; Domain=lucasrikelmi.dev`;
   seletor.querySelectorAll("button").forEach((b) => {
     const s = b.dataset.m == m;
     if (s)
@@ -104,7 +109,7 @@ export function iniciaTema() {
     modo = localStorage.getItem("tema") || "system";
   } catch {}
   const cookie = document.cookie.match(/(?:^|; )tema=(light|dark|system)/)?.[1];
-  if (cookie && !(modo == "candeia" && cookie == "dark")) modo = cookie;
+  if (cookie) modo = cookie == "dark" && /(?:^|; )candeia=1/.test(document.cookie) ? "candeia" : cookie;
   if (!MODOS.some((m) => m[0] == modo)) modo = "system";
   seletor.innerHTML =
     '<i class="elipse"></i>' +

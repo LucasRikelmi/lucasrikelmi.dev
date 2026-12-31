@@ -196,8 +196,25 @@ export function pastaDeProjetos(k) {
     "Simulador",
   );
   {
+    // o carro está em cima da carta e do formulário: quando um dos dois se ergue, vai junto
     const p = vai(-158, 6, 1.1);
-    carro(p.x + 4 * q, p.y + 4 * q, 0.23 * q, -1.25);
+    let giro = -1.25,
+      escala = 1;
+    for (const [n, x, y, r] of [
+      ["nexo", -104, -82, -0.17],
+      ["benigno", -108, 92, 0.11],
+    ]) {
+      const e = sobe(n),
+        g = -r * e * 0.45,
+        z = 1 + e * 0.05,
+        dx = -158 - x,
+        dy = 6 - y;
+      p.x += ((dx * Math.cos(g) - dy * Math.sin(g)) * z - dx) * q;
+      p.y += ((dx * Math.sin(g) + dy * Math.cos(g)) * z - dy - e * 9) * q;
+      giro += g;
+      escala *= z;
+    }
+    carro(p.x + 4 * q, p.y + 4 * q, 0.23 * q * escala, giro);
   }
 }
 
